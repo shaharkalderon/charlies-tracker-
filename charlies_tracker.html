@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FBF5EA">
+<title>Charlie's Tracker</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNgAAIAAAUAAen63NgAAAAASUVORK5CYII=">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --cream:#FBF5EA;--card:#FFFFFF;--peach:#FCE3CB;--peach-2:#F9D5B0;
+  --sand:#F2EAD8;--line:#EAE2CE;--line-2:#D9CFB5;
+  --text:#1A2E2A;--text-2:#6B7068;--text-3:#A6A89E;--on-teal:#FFFFFF;
+  --teal:#2A7263;--teal-dark:#1F5E54;--teal-2:#3F8E7C;--teal-bg:#E5EFE9;
+  --orange:#F08C2E;--orange-deep:#E07820;--orange-bg:#FBE3CB;
+  --green:#3B6D11;--green-mid:#639922;--green-bg:#E8EFD1;
+  --amber:#7A4A06;--amber-mid:#C5841C;--amber-bg:#F8E2B8;
+  --red:#7B2A2A;--red-mid:#D55454;--red-bg:#F7D9D2;
+  --plum:#3F3265;--plum-mid:#7E6FCB;--plum-bg:#E8E2F4;
+  --gray:#8A8675;--gray-bg:#ECE5D2;
+  --r:14px;--r-lg:20px;--r-xl:28px;
+  --tabbar-h:72px;--tabbar-margin:14px;
+  --safe-bottom:env(safe-area-inset-bottom,0px);--safe-top:env(safe-area-inset-top,0px);
+  --side-w:264px;
+}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream);color:var(--text);font-size:14px;line-height:1.4;-webkit-font-smoothing:antialiased}
+.script{font-family:'Caveat',cursive;color:var(--orange)}
+
+.app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+
+.sidebar{display:none;width:var(--side-w);flex-shrink:0;background:var(--card);border-right:1px solid var(--line);flex-direction:column;height:100%}
+.side-brand{padding:22px 22px 18px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.side-brand .avatar{width:46px;height:46px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--peach);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
+.side-brand .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.side-brand .meta{min-width:0}
+.side-brand h1{font-size:16px;font-weight:700;line-height:1.15;color:var(--text)}
+.side-brand p{font-size:11px;color:var(--text-2);margin-top:2px}
+.side-nav{flex:1;padding:14px 14px;overflow-y:auto}
+.side-section{font-size:10px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.7px;padding:10px 12px 6px;margin-top:6px}
+.side-section:first-child{margin-top:0}
+.side-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:12px;cursor:pointer;font:600 13px 'Plus Jakarta Sans';color:var(--text-2);background:none;border:none;text-align:left;margin-bottom:2px;transition:background .15s,color .15s}
+.side-item .ico{width:22px;height:22px;display:flex;align-items:center;justify-content:center;color:var(--text-3)}
+.side-item .ico svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.side-item .count{margin-left:auto;font-size:10px;font-weight:700;color:var(--text-2);background:var(--sand);padding:2px 8px;border-radius:10px}
+.side-item:hover{background:var(--sand);color:var(--text)}
+.side-item:hover .ico{color:var(--text)}
+.side-item.active{background:var(--teal-dark);color:#fff}
+.side-item.active .ico{color:#fff}
+.side-item.active .count{background:var(--orange);color:#fff}
+.side-foot{padding:14px;border-top:1px solid var(--line)}
+.chip-card{background:var(--orange-bg);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.chip-card .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);flex-shrink:0}
+.chip-card .lbl{font-size:11px;font-weight:600;color:var(--orange-deep)}
+.lang-row{display:flex;gap:8px}
+.lang-row button{flex:1;padding:8px 12px;border-radius:10px;background:var(--sand);border:none;font:600 12px 'Plus Jakarta Sans';color:var(--text-2);cursor:pointer;transition:background .15s,color .15s}
+.lang-row button:hover{background:var(--peach);color:var(--text)}
+.lang-row button.active{background:var(--teal-dark);color:#fff}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%;background:var(--cream)}
+
+.mobile-topbar{flex-shrink:0;padding:calc(14px + var(--safe-top)) 18px 8px;display:flex;align-items:center;gap:12px;background:var(--cream)}
+.mobile-topbar .avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;flex-shrink:0;background:var(--peach);box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line)}
+.mobile-topbar .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.mobile-topbar .brand{flex:1;min-width:0}
+.mobile-topbar .brand .hi{font-size:12px;color:var(--text-2);font-weight:500;line-height:1}
+.mobile-topbar .brand h1{font-size:17px;font-weight:700;color:var(--text);line-height:1.25;margin-top:3px}
+.mobile-topbar .top-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+.icon-btn{width:40px;height:40px;border-radius:50%;border:none;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text);cursor:pointer;box-shadow:0 2px 6px rgba(40,40,30,.05)}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn.accent{background:var(--orange);color:#fff}
+
+.desk-topbar{display:none;padding:18px 32px 0;flex-shrink:0;align-items:center;justify-content:space-between;gap:16px}
+.desk-topbar .search{flex:1;max-width:420px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 14px}
+.desk-topbar .search input{flex:1;border:none;outline:none;background:transparent;font:500 13px 'Plus Jakarta Sans';color:var(--text)}
+.desk-topbar .search svg{width:16px;height:16px;color:var(--text-3);stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.desk-topbar .actions{display:flex;gap:10px;align-items:center}
+.btn-pill{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:8px 14px;font:600 12px 'Plus Jakarta Sans';color:var(--text);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.btn-pill:hover{background:var(--sand)}
+.btn-pill.accent{background:var(--orange);color:#fff;border-color:var(--orange)}
+.btn-pill.accent:hover{background:var(--orange-deep)}
+
+.page{display:none;flex:1;min-height:0;flex-direction:column}
+.page.active{display:flex}
+
+.section-head{flex-shrink:0;padding:6px 18px 12px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.section-head h2{font-size:30px;font-weight:700;line-height:1.05;color:var(--text);letter-spacing:-.5px}
+.section-head h2 .script{font-size:34px;line-height:1;display:inline-block;transform:translateY(2px)}
+.section-head .sub{font-size:12px;color:var(--text-2);margin-top:4px}
+.head-badge{font-size:11px;font-weight:600;padding:6px 12px;border-radius:20px;flex-shrink:0;white-space:nowrap}
+.badge-teal{background:var(--teal-bg);color:var(--teal-dark)}
+.badge-orange{background:var(--orange-bg);color:var(--orange-deep)}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-amber{background:var(--amber-bg);color:var(--amber)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-plum{background:var(--plum-bg);color:var(--plum)}
+.badge-gray{background:var(--gray-bg);color:var(--text-2)}
+
+.subtabs{flex-shrink:0;display:flex;gap:8px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{flex-shrink:0;padding:9px 16px;border-radius:24px;border:none;background:var(--card);font:600 12px 'Plus Jakarta Sans';color:var(--text-2);cursor:pointer;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 1px 3px rgba(40,40,30,.05)}
+.subtab .ico{font-size:14px;line-height:1}
+.subtab .count{font-size:10px;background:var(--sand);color:var(--text-2);padding:2px 7px;border-radius:10px;font-weight:700}
+.subtab.active{background:var(--teal-dark);color:#fff}
+.subtab.active .count{background:var(--orange);color:#fff}
+
+.body{flex:1;overflow-y:auto;padding:6px 18px calc(var(--tabbar-h) + var(--tabbar-margin) + var(--safe-bottom) + 28px);-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{width:0}
+
+.hero{background:linear-gradient(135deg,var(--peach) 0%,var(--peach-2) 100%);border-radius:var(--r-xl);padding:18px 18px 16px;margin-bottom:14px;position:relative;overflow:hidden}
+.hero .hero-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.hero .hero-img{width:90px;height:90px;border-radius:24px;object-fit:cover;flex-shrink:0;box-shadow:0 6px 16px rgba(140,80,30,.18)}
+.hero .hero-meta{flex:1;min-width:0}
+.hero .hero-name{font-size:22px;font-weight:700;color:var(--text);line-height:1.1}
+.hero .hero-breed{font-size:12px;color:var(--text);opacity:.65;margin-top:3px}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero-stat{background:var(--teal-dark);color:#fff;border-radius:16px;padding:9px 12px;display:flex;align-items:center;gap:9px}
+.hero-stat .ic{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.hero-stat .lbl{font-size:9px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.5px}
+.hero-stat .val{font-size:13px;font-weight:700;line-height:1.1;margin-top:1px}
+
+.hero-cta{background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dark) 100%);color:#fff;border-radius:var(--r-lg);padding:14px 16px;margin-bottom:14px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+.hero-cta .ic-circle{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.hero-cta .txt{flex:1;min-width:0}
+.hero-cta h3{font-size:15px;font-weight:700;line-height:1.2}
+.hero-cta p{font-size:11px;opacity:.85;margin-top:2px}
+.hero-cta .btn{background:var(--orange);color:#fff;border:none;border-radius:20px;padding:8px 14px;font:700 11px 'Plus Jakarta Sans';cursor:pointer;flex-shrink:0}
+
+.card{background:var(--card);border-radius:var(--r);padding:13px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.card.compact{padding:10px 14px}
+
+.field{background:var(--card);border-radius:var(--r);padding:11px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.field label{font-size:10px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.6px;display:block;margin-bottom:4px}
+.field .v{font-size:14px;color:var(--text);min-height:18px;word-break:break-word;font-weight:500}
+.field .v.muted{color:var(--text-3);font-weight:400}
+.field input,.field select{width:100%;border:none;background:transparent;font:500 14px 'Plus Jakarta Sans';color:var(--text);outline:none;padding:0}
+.field-grid-2{display:grid;grid-template-columns:1fr;gap:8px}
+.field-grid-2 .field{margin-bottom:0}
+.field-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.field-pair .field{margin-bottom:0}
+
+.sec-label{font-size:13px;font-weight:700;color:var(--text);margin:18px 2px 10px;display:flex;align-items:center;justify-content:space-between}
+.sec-label:first-child{margin-top:6px}
+.sec-label .count-pill{font-size:10px;font-weight:600;color:var(--text-2);background:var(--sand);padding:2px 8px;border-radius:10px}
+.sec-action{font:600 12px 'Plus Jakarta Sans';color:var(--orange-deep);background:none;border:none;cursor:pointer}
+
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:var(--r);padding:11px 12px;box-shadow:0 1px 3px rgba(40,40,30,.04);border-top:3px solid var(--teal-2)}
+.stat:nth-child(2){border-top-color:var(--orange)}
+.stat:nth-child(3){border-top-color:var(--plum-mid)}
+.stat:nth-child(4){border-top-color:var(--amber-mid)}
+.stat-lbl{font-size:9px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.stat-val{font-size:18px;font-weight:700;line-height:1.1;color:var(--text)}
+.stat-sub{font-size:10px;color:var(--text-3);margin-top:2px}
+
+.tag-wrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.tag{display:inline-flex;align-items:center;padding:5px 11px;border-radius:18px;font-size:11px;font-weight:600;gap:5px}
+.tag-green{background:var(--green-bg);color:var(--green)}
+.tag-red{background:var(--red-bg);color:var(--red)}
+.tag-remove{cursor:pointer;opacity:.6;font-size:13px;line-height:1;margin-left:2px}
+.tag-remove:hover{opacity:1}
+.tag-add{display:flex;gap:6px;margin-top:8px}
+.tag-add input{flex:1;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:500 12px 'Plus Jakarta Sans';color:var(--text);background:var(--cream);outline:none}
+.tag-add input:focus{border-color:var(--teal-2);background:#fff}
+.tag-add button{padding:8px 14px;border:none;border-radius:10px;font:700 11px 'Plus Jakarta Sans';cursor:pointer;color:#fff;white-space:nowrap}
+.tag-add button.green{background:var(--green-mid)}
+.tag-add button.red{background:var(--red-mid)}
+
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.chip-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.chip.green{background:var(--green-bg);color:var(--green)}.chip.green .chip-dot{background:var(--green-mid)}
+.chip.amber{background:var(--amber-bg);color:var(--amber)}.chip.amber .chip-dot{background:var(--amber-mid)}
+.chip.red{background:var(--red-bg);color:var(--red)}.chip.red .chip-dot{background:var(--red-mid)}
+.chip.plum{background:var(--plum-bg);color:var(--plum)}.chip.plum .chip-dot{background:var(--plum-mid)}
+.chip.teal{background:var(--teal-bg);color:var(--teal-dark)}.chip.teal .chip-dot{background:var(--teal)}
+.chip.orange{background:var(--orange-bg);color:var(--orange-deep)}.chip.orange .chip-dot{background:var(--orange)}
+.chip.gray{background:var(--gray-bg);color:var(--text-2)}.chip.gray .chip-dot{background:var(--gray)}
+
+.list-item{background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:7px;display:flex;align-items:center;gap:12px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.list-item .check{width:28px;height:28px;border-radius:50%;flex-shrink:0;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-2);font-weight:700;cursor:pointer;border:none}
+.list-item .check.done{background:var(--teal-dark);color:#fff}
+.list-item .check.late{background:var(--red-bg);color:var(--red)}
+
+/* "Mark as done" prominent button */
+.btn-done{flex-shrink:0;background:var(--green-mid);color:#fff;border:none;border-radius:18px;padding:8px 14px;font:700 12px 'Plus Jakarta Sans';cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;box-shadow:0 2px 6px rgba(99,153,34,.25)}
+.btn-done:hover{background:var(--green)}
+.btn-done:active{transform:scale(.96)}
+.btn-done.late{background:var(--red-mid);box-shadow:0 2px 6px rgba(213,84,84,.3)}
+.btn-done.late:hover{background:var(--red)}
+.btn-undo{flex-shrink:0;background:var(--sand);color:var(--text-2);border:none;border-radius:18px;padding:7px 11px;font:600 11px 'Plus Jakarta Sans';cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn-undo:hover{background:var(--peach);color:var(--text)}
+.list-item .li-body{flex:1;min-width:0}
+.list-item .title{font-size:13px;font-weight:600;color:var(--text);line-height:1.3}
+.list-item .sub{font-size:11px;color:var(--text-2);margin-top:2px}
+.list-item .x{cursor:pointer;color:var(--text-3);font-size:18px;background:none;border:none;padding:0 4px;line-height:1}
+.list-item .x:hover{color:var(--red-mid)}
+
+.year-row{background:var(--card);border-radius:var(--r);padding:13px 14px;margin-bottom:7px;box-shadow:0 1px 3px rgba(40,40,30,.04);border-left:3px solid var(--gray)}
+.year-row.active{border-left-color:var(--teal);background:linear-gradient(90deg,var(--teal-bg) 0%,var(--card) 45%)}
+.year-row.upcoming{border-left-color:var(--plum-mid)}
+.year-row.paid{border-left-color:var(--gray)}
+.year-row.final{border-left-color:var(--amber-mid)}
+.year-row .h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:3px}
+.year-row .lbl{font-size:13px;font-weight:700;color:var(--text)}
+.year-row .dates{font-size:11px;color:var(--text-2)}
+.year-row .premium{font-size:17px;font-weight:700;color:var(--teal-dark);margin-top:6px}
+.year-row.upcoming .premium{color:var(--plum)}
+.year-row.final .premium{color:var(--amber)}
+.year-row .notes{font-size:11px;color:var(--text-2);margin-top:4px;font-weight:500}
+.year-row .vs{font-size:11px;color:var(--text-2);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+
+.doc-row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;text-decoration:none;color:inherit;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.doc-row .ic{width:38px;height:38px;border-radius:12px;background:var(--peach);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.doc-row .nm{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text)}
+.doc-row .nm .sub{font-size:11px;color:var(--text-2);margin-top:2px;font-weight:400}
+.doc-row .arr{color:var(--text-3);font-size:18px;font-weight:300}
+
+.banner{background:var(--teal-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:11px}
+.banner.green{background:var(--green-bg)}
+.banner.amber{background:var(--amber-bg)}
+.banner.red{background:var(--red-bg)}
+.banner.orange{background:var(--orange-bg)}
+.banner .ic{font-size:18px;flex-shrink:0}
+.banner .txt{font-size:12px;color:var(--teal-dark);line-height:1.4;flex:1;font-weight:500}
+.banner.green .txt{color:var(--green)}
+.banner.amber .txt{color:var(--amber)}
+.banner.red .txt{color:var(--red)}
+.banner.orange .txt{color:var(--orange-deep)}
+.banner .btn{flex-shrink:0;background:var(--teal-dark);color:#fff;border:none;border-radius:20px;padding:8px 14px;font:700 11px 'Plus Jakarta Sans';cursor:pointer}
+.banner.orange .btn{background:var(--orange)}
+
+.exp-item{background:var(--card);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;display:flex;align-items:center;gap:11px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.exp-item.editing{background:var(--orange-bg);box-shadow:0 0 0 2px var(--orange)}
+.exp-item .ic{width:38px;height:38px;border-radius:12px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.exp-item .nm{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--text);line-height:1.3}
+.exp-item .nm .dt{font-size:10px;color:var(--text-3);margin-top:2px;font-weight:500}
+.exp-item .amt{font-size:14px;font-weight:700;color:var(--text);flex-shrink:0}
+.exp-item .amt.tbd{font-size:11px;font-weight:500;color:var(--text-3);font-style:italic}
+.exp-item .btns{display:flex;gap:4px;flex-shrink:0}
+.exp-item .btn-x{cursor:pointer;border:none;background:var(--sand);border-radius:8px;width:28px;height:28px;font-size:13px;color:var(--text-2);display:flex;align-items:center;justify-content:center;padding:0}
+.exp-item .btn-x:hover{background:var(--peach);color:var(--text)}
+.exp-item .btn-x.del:hover{background:var(--red-bg);color:var(--red)}
+
+.cat-row{background:var(--card);border-radius:var(--r);padding:11px 13px;margin-bottom:7px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.cat-row .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.cat-row .nm{font-size:12px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:7px}
+.cat-row .nm .dot{width:8px;height:8px;border-radius:50%}
+.cat-row .amt{font-size:14px;font-weight:700;color:var(--text)}
+.cat-row .bar-bg{height:6px;background:var(--sand);border-radius:4px;overflow:hidden}
+.cat-row .bar{height:100%;border-radius:4px}
+
+/* Wallet filter row */
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fbtn{padding:5px 12px;border:1px solid var(--line);border-radius:18px;font:600 11px 'Plus Jakarta Sans';background:var(--card);color:var(--text-2);cursor:pointer}
+.fbtn:hover{border-color:var(--text-2);color:var(--text)}
+.fbtn.active{background:var(--teal-dark);color:#fff;border-color:var(--teal-dark)}
+
+/* Inline edit form for expense */
+.exp-edit{background:var(--orange-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:7px;display:grid;grid-template-columns:1fr;gap:8px;box-shadow:0 0 0 2px var(--orange)}
+.exp-edit input,.exp-edit select{padding:8px 11px;border:1px solid var(--line-2);border-radius:10px;font:500 12px 'Plus Jakarta Sans';color:var(--text);background:var(--card);outline:none}
+.exp-edit input:focus,.exp-edit select:focus{border-color:var(--teal-2)}
+.exp-edit .btns{display:flex;gap:6px}
+.exp-edit .btns button{flex:1;padding:8px 12px;border:none;border-radius:10px;font:700 12px 'Plus Jakarta Sans';cursor:pointer}
+.exp-edit .save{background:var(--teal-dark);color:#fff}
+.exp-edit .cancel{background:var(--sand);color:var(--text-2)}
+
+/* Calendar grid */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-title{font-size:15px;font-weight:700;color:var(--text);text-transform:capitalize}
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{background:var(--card);border:1px solid var(--line);border-radius:10px;height:32px;padding:0 10px;cursor:pointer;font:600 12px 'Plus Jakarta Sans';color:var(--text-2);min-width:32px;display:flex;align-items:center;justify-content:center}
+.cal-nav button:hover{background:var(--sand);color:var(--text)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px}
+.cal-dow{font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;text-align:center;padding:6px 0}
+.cal-day{aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;flex-direction:column;font-size:11px;color:var(--text);position:relative;overflow:hidden}
+.cal-day.empty{background:transparent;border-color:transparent}
+.cal-day.today{background:var(--teal-bg);border-color:var(--teal);color:var(--teal-dark);font-weight:700}
+.cal-day.past{color:var(--text-3)}
+.cal-day-num{font-size:11px;font-weight:700}
+.cal-items{display:flex;flex-direction:column;gap:1px;margin-top:3px;overflow:hidden;flex:1;min-height:0;width:100%}
+.cal-item{font-size:9px;font-weight:600;line-height:1.2;direction:rtl;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+
+/* Weight chart */
+.w-chart{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.w-chart-empty{background:var(--card);border-radius:var(--r);padding:30px;text-align:center;color:var(--text-3);font-size:13px;font-style:italic;margin-bottom:10px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.w-row{background:var(--card);border-radius:var(--r);padding:11px 14px;display:flex;align-items:center;gap:11px;margin-bottom:6px;box-shadow:0 1px 3px rgba(40,40,30,.04)}
+.w-row-date{font-size:13px;font-weight:600;color:var(--text);flex:1}
+.w-row-val{font-size:15px;font-weight:700;color:var(--teal-dark);flex-shrink:0}
+.w-row-diff{font-size:11px;font-weight:600;min-width:60px;text-align:right;flex-shrink:0;color:var(--text-3)}
+.w-row-diff.up{color:var(--red-mid)}
+.w-row-diff.down{color:var(--green)}
+
+/* Insurance clause list */
+.clauses{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(40,40,30,.04);margin-bottom:8px}
+.clause{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--text);line-height:1.4}
+.clause:last-child{border-bottom:none}
+.clause .bullet{color:var(--teal);font-weight:700;flex-shrink:0;margin-top:1px}
+.clause .txt{flex:1}
+.clause .x{cursor:pointer;color:var(--text-3);background:none;border:none;font-size:14px;line-height:1;padding:0 4px}
+.clause .x:hover{color:var(--red-mid)}
+
+/* PDF iframe */
+.pdf-iframe{width:100%;height:520px;border:1px solid var(--line);border-radius:var(--r);background:#fff;display:block;margin-top:8px}
+
+/* Collapsible doc card */
+.doc-toggle{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(40,40,30,.04);cursor:pointer;border:none;width:100%;text-align:left;font-family:inherit;color:inherit}
+.doc-toggle:hover{background:var(--sand)}
+.doc-toggle .ic{width:38px;height:38px;border-radius:12px;background:var(--peach);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.doc-toggle .nm{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--text)}
+.doc-toggle .nm .sub{font-size:11px;color:var(--text-2);margin-top:2px;font-weight:400}
+.doc-toggle .ext{color:var(--text-3);font-size:14px;text-decoration:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.doc-toggle .ext:hover{background:var(--peach);color:var(--orange-deep)}
+.doc-toggle .arr{color:var(--text-3);font-size:18px;font-weight:700;flex-shrink:0;transition:transform .2s;width:24px;text-align:center}
+.doc-toggle.open .arr{transform:rotate(90deg);color:var(--orange-deep)}
+.doc-pane{margin-top:-4px;margin-bottom:8px;display:none}
+.doc-pane.open{display:block}
+.doc-pane iframe{width:100%;height:560px;border:1px solid var(--line);border-radius:var(--r);background:#fff;display:block}
+
+/* Insurance trend bars */
+.trend{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(40,40,30,.04);margin-bottom:8px}
+.trend-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.trend-row:last-child{margin-bottom:0}
+.trend-row .lb{font-size:11px;color:var(--text-2);width:60px;flex-shrink:0;font-weight:600}
+.trend-row .bb{flex:1;height:8px;background:var(--sand);border-radius:4px;overflow:hidden}
+.trend-row .bf{height:100%;background:var(--teal-2);border-radius:4px}
+.trend-row .bf.active{background:var(--teal)}
+.trend-row .vl{font-size:11px;font-weight:700;color:var(--text);width:60px;text-align:right;flex-shrink:0}
+
+/* FAB */
+.fab{position:absolute;right:18px;bottom:calc(var(--tabbar-h) + var(--tabbar-margin) + var(--safe-bottom) + 16px);width:54px;height:54px;border-radius:50%;background:var(--orange);color:#fff;border:none;font-size:26px;font-weight:300;line-height:1;cursor:pointer;box-shadow:0 8px 22px rgba(224,120,32,.45);display:flex;align-items:center;justify-content:center;z-index:5}
+.fab:active{transform:scale(.94)}
+
+/* Bottom tab bar */
+.tabbar-wrap{position:absolute;left:14px;right:14px;bottom:calc(var(--tabbar-margin) + var(--safe-bottom));z-index:10;pointer-events:none}
+.tabbar{height:var(--tabbar-h);background:var(--teal-dark);border-radius:36px;display:flex;align-items:center;justify-content:space-around;padding:0 6px;box-shadow:0 12px 30px rgba(31,94,84,.35);pointer-events:auto}
+.tab{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.65);background:transparent;border:none;padding:0;transition:background .18s,color .18s}
+.tab svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{background:var(--orange);color:#fff;box-shadow:0 6px 14px rgba(224,120,32,.45)}
+.tab.active svg{stroke-width:2.2}
+
+.subpage{display:none}
+.subpage.active{display:block}
+
+.empty{text-align:center;padding:32px 16px;color:var(--text-2);font-size:13px}
+.empty .em{font-size:36px;margin-bottom:10px;display:block}
+
+.add-form{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:0 1px 3px rgba(40,40,30,.04);margin-top:8px}
+.add-form .lbl{font-size:10px;font-weight:700;color:var(--text-2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.add-form .row{display:flex;gap:6px;flex-wrap:wrap}
+.add-form input,.add-form select{flex:1;min-width:120px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:500 12px 'Plus Jakarta Sans';color:var(--text);background:var(--cream);outline:none}
+.add-form input:focus,.add-form select:focus{outline:none;border-color:var(--teal-2);background:#fff}
+.add-form button{background:var(--teal-dark);color:#fff;border:none;border-radius:10px;padding:9px 16px;font:700 12px 'Plus Jakarta Sans';cursor:pointer;flex-shrink:0}
+.add-form button.green{background:var(--green-mid)}
+
+/* Edit toggle button */
+.edit-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 14px;font:600 12px 'Plus Jakarta Sans';color:var(--text);cursor:pointer;margin-bottom:8px}
+.edit-pill:hover{background:var(--sand)}
+.edit-pill.editing{background:var(--green-mid);color:#fff;border-color:var(--green-mid)}
+.edit-pill.editing:hover{background:var(--green)}
+.profile-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;justify-content:flex-end}
+
+/* Toast */
+.toast{position:fixed;bottom:calc(var(--tabbar-h) + var(--tabbar-margin) + var(--safe-bottom) + 24px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--text);color:#fff;font-size:12px;font-weight:600;padding:10px 18px;border-radius:24px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;display:flex;align-items:center;gap:8px;z-index:100;white-space:nowrap;max-width:90%}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .dot{width:7px;height:7px;border-radius:50%;background:var(--green-mid);flex-shrink:0}
+@media(min-width:960px){.toast{bottom:24px;left:auto;right:24px;transform:translateY(20px)}.toast.show{transform:translateY(0)}}
+
+/* ============== RESPONSIVE: DESKTOP ============== */
+@media(min-width:960px){
+  .sidebar{display:flex}
+  .mobile-topbar{display:none}
+  .tabbar-wrap{display:none}
+  .desk-topbar{display:flex}
+  .body{padding:14px 32px 36px}
+  .section-head{padding:8px 32px 16px}
+  .subtabs{padding:0 32px 14px}
+  .section-head h2{font-size:34px}
+  .section-head h2 .script{font-size:38px}
+  .hero{padding:24px;border-radius:32px}
+  .hero .hero-top{margin-bottom:0;align-items:stretch}
+  .hero .hero-img{width:140px;height:140px;border-radius:28px}
+  .hero .hero-meta{display:flex;flex-direction:column;justify-content:center}
+  .hero .hero-name{font-size:30px}
+  .hero .hero-breed{font-size:13px;margin-top:5px}
+  .hero-stats{grid-template-columns:repeat(4,1fr);margin-top:18px}
+  .field-grid-2{grid-template-columns:1fr 1fr}
+  .stats{grid-template-columns:repeat(3,1fr);gap:12px}
+  .card,.field,.list-item,.year-row,.doc-row,.exp-item,.cat-row,.banner{padding:14px 16px}
+  .fab{display:none}
+  .exp-edit{grid-template-columns:2fr 1fr 1fr 1fr}
+  .exp-edit .btns{grid-column:1/-1}
+}
+
+@media(min-width:1280px){
+  :root{--side-w:280px}
+  .body,.section-head,.subtabs{padding-left:48px;padding-right:48px}
+  .section-head{padding-top:10px}
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .field-grid-2{grid-template-columns:repeat(3,1fr)}
+}
+.boot-error{position:fixed;inset:0;background:#FBF6EC;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;z-index:9999}
+.boot-error h2{font-size:22px;color:#2A4A3F;margin:0 0 10px}
+.boot-error p{color:#5A6660;max-width:480px;line-height:1.5;margin:0 0 18px}
+.boot-error code{background:#fff;padding:6px 10px;border-radius:6px;border:1px solid #E5E0D2;color:#2A4A3F;font-size:13px;word-break:break-all}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="side-brand">
+      <div class="avatar"><img alt="Charlie" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
+      <div class="meta">
+        <h1 id="sb-title">Charlie's Tracker</h1>
+        <p id="sb-sub">Salute &amp; finanze</p>
+      </div>
+    </div>
+
+    <nav class="side-nav">
+      <div class="side-section" data-i18n="side.section.overview">Panoramica</div>
+      <button class="side-item active" data-page="profile">
+        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+        <span data-i18n="nav.profile">Profilo</span>
+      </button>
+
+      <div class="side-section" data-i18n="side.section.health">Salute</div>
+      <button class="side-item" data-page="health">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+        <span data-i18n="nav.health">Salute</span>
+        <span class="count" id="side-count-health">0</span>
+      </button>
+      <button class="side-item" data-page="checkups">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span data-i18n="nav.checkups">Visite in arrivo</span>
+        <span class="count" id="side-count-checkups">0</span>
+      </button>
+
+      <div class="side-section" data-i18n="side.section.documents">Documenti</div>
+      <button class="side-item" data-page="docs">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></span>
+        <span data-i18n="nav.docs">Documenti</span>
+      </button>
+
+      <div class="side-section" data-i18n="side.section.finance">Finanze</div>
+      <button class="side-item" data-page="wallet">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></span>
+        <span data-i18n="nav.wallet">Spese</span>
+      </button>
+    </nav>
+
+    <div class="side-foot">
+      <div class="chip-card"><div class="dot"></div><div class="lbl" id="chip-lbl">Chip ···9671</div></div>
+      <div class="lang-row">
+        <button class="lang-btn active" data-lang="it">🇮🇹 IT</button>
+        <button class="lang-btn" data-lang="en">🇬🇧 EN</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="mobile-topbar">
+      <div class="avatar"><img alt="Charlie" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="></div>
+      <div class="brand">
+        <div class="hi" data-i18n="mobile.greeting">Ciao,</div>
+        <h1>Fabiana 👋</h1>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn lang-toggle" id="lang-toggle">🇬🇧</button>
+      </div>
+    </header>
+
+    <header class="desk-topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg>
+        <input data-i18n-attr="placeholder:desk.search" placeholder="Cerca…">
+      </div>
+      <div class="actions">
+        <button class="btn-pill" onclick="exportICS()" data-i18n="desk.export_calendar">📅 Esporta calendario</button>
+        <button class="btn-pill accent" onclick="exportData()" data-i18n="desk.backup">💾 Backup</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-profile">
+      <div class="section-head" id="head-profile"></div>
+      <div class="body" id="body-profile"></div>
+    </section>
+
+    <section class="page" id="page-health">
+      <div class="section-head" id="head-health"></div>
+      <div class="subtabs" id="subtabs-health">
+        <button class="subtab active" data-sub="vaccines"><span class="ico">💉</span><span data-i18n="health.tab.vaccines">Vaccini</span> <span class="count" id="ct-vaccines">0</span></button>
+        <button class="subtab" data-sub="weights"><span class="ico">⚖️</span><span data-i18n="health.tab.weights">Peso</span></button>
+      </div>
+      <div class="body">
+        <div class="subpage active" id="sub-vaccines"></div>
+        <div class="subpage" id="sub-weights"></div>
+      </div>
+      <button class="fab" onclick="healthFab()" title="+">+</button>
+    </section>
+
+    <section class="page" id="page-checkups">
+      <div class="section-head" id="head-checkups"></div>
+      <div class="body" id="body-checkups"></div>
+      <button class="fab" onclick="focusAddCheckup()" title="+">+</button>
+    </section>
+
+    <section class="page" id="page-docs">
+      <div class="section-head" id="head-docs"></div>
+      <div class="subtabs" id="subtabs-docs">
+        <button class="subtab active" data-sub="license"><span class="ico">📋</span><span data-i18n="docs.tab.license">Licenza</span></button>
+        <button class="subtab" data-sub="insurance"><span class="ico">🛡️</span><span data-i18n="docs.tab.insurance">Assicurazione</span></button>
+      </div>
+      <div class="body">
+        <div class="subpage active" id="sub-license"></div>
+        <div class="subpage" id="sub-insurance"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-wallet">
+      <div class="section-head" id="head-wallet"></div>
+      <div class="body" id="body-wallet"></div>
+      <button class="fab" onclick="focusAddExp()" title="+">+</button>
+    </section>
+
+    <div class="tabbar-wrap">
+      <nav class="tabbar">
+        <button class="tab active" data-page="profile" title="Profilo"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></button>
+        <button class="tab" data-page="health" title="Salute"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
+        <button class="tab" data-page="checkups" title="Visite"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
+        <button class="tab" data-page="docs" title="Documenti"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></button>
+        <button class="tab" data-page="wallet" title="Spese"><svg viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg></button>
+      </nav>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"><div class="dot"></div><span id="toast-msg">Salvato</span></div>
+
+<script>
+/* =================== SUPABASE CONFIG =================== */
+const SUPABASE_URL = 'https://bwxqkllxviewyypogycv.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3eHFrbGx4dmlld3l5cG9neWN2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NDg3ODAsImV4cCI6MjA5NDQyNDc4MH0.DY0zwsKAY5XAoAKk5WDGHLMZaxiJSeEliYGKbe6GZ_U';
+const TRACKER_ID = new URLSearchParams(location.search).get('id');
+const FILES_BUCKET = 'tracker-files';
+let sb = null;
+function _showFatalError(title, body){
+  const html = `<div class="boot-error"><h2>${title}</h2><p>${body}</p></div>`;
+  if(document.body) document.body.innerHTML = html;
+  else document.addEventListener('DOMContentLoaded', ()=>{ document.body.innerHTML = html; });
+}
+if(TRACKER_ID){
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { headers: { 'x-tracker-id': TRACKER_ID } },
+    auth: { persistSession: false }
+  });
+}
+async function loadStateFromSupabase(){
+  const { data, error } = await sb.from('trackers').select('state').eq('id', TRACKER_ID).maybeSingle();
+  if(error) throw new Error('Cannot reach the database: ' + error.message);
+  if(!data) throw new Error('Invalid tracker id (no matching record).');
+  return data.state || {};
+}
+let _saveDebounce;
+function saveStateDebounced(){
+  if(!sb) return;
+  clearTimeout(_saveDebounce);
+  _saveDebounce = setTimeout(async ()=>{
+    try{
+      const { error } = await sb.from('trackers').update({ state: S }).eq('id', TRACKER_ID);
+      if(error) throw error;
+      showToast();
+    }catch(e){
+      console.error('Save failed', e);
+      try{ showToast((typeof t==='function'?t('toast.save_error'):null) || 'Save failed'); }catch(_){}
+    }
+  }, 400);
+}
+async function uploadTrackerFile(file, subpath){
+  const path = `${TRACKER_ID}/${subpath}`;
+  const { error } = await sb.storage.from(FILES_BUCKET).upload(path, file, { upsert: true, contentType: file.type || undefined });
+  if(error) throw error;
+  return path;
+}
+async function getTrackerFileUrl(path){
+  const { data, error } = await sb.storage.from(FILES_BUCKET).createSignedUrl(path, 60*60);
+  if(error) throw error;
+  return data.signedUrl;
+}
+
+/* =================== TRANSLATIONS =================== */
+const T = {
+it: {
+  'brand.subtitle':'Salute & finanze',
+  'side.section.overview':'Panoramica','side.section.health':'Salute','side.section.documents':'Documenti','side.section.finance':'Finanze',
+  'nav.profile':'Profilo','nav.health':'Salute','nav.docs':'Documenti','nav.wallet':'Spese','nav.vaccines':'Vaccini','nav.checkups':'Visite','nav.weights':'Peso','nav.license':'Licenza','nav.insurance':'Assicurazione',
+  'mobile.greeting':'Ciao,',
+  'desk.search':'Cerca tra vaccini, visite, spese…',
+  'desk.export_calendar':'📅 Esporta calendario','desk.backup':'💾 Backup',
+  'health.tab.vaccines':'Vaccini','health.tab.checkups':'Visite','health.tab.weights':'Peso',
+  'docs.tab.license':'Licenza','docs.tab.insurance':'Assicurazione',
+  /* Page titles & subtitles */
+  'main.profile.title':'Il <span class="script">profilo</span> di {name}','main.profile.sub':'Tutto quello che serve sapere',
+  'main.health.title':'La <span class="script">salute</span> di {name}','main.health.sub':'Vaccini, visite e peso','main.health.vax_sub':'Vaccini e peso',
+  'main.checkups.title':'<span class="script">Visite</span> in arrivo','main.checkups.sub':'Visite future e calendario',
+  'main.docs.title':'I <span class="script">documenti</span>','main.docs.sub':'Licenza e assicurazione',
+  'main.wallet.title':'Le <span class="script">spese</span>','main.wallet.sub':'Riepilogo delle spese di {name}',
+  /* Badges */
+  'badge.personal':'Personale','badge.all_clear':'Tutto OK','badge.overdue_n':'{n} in ritardo','badge.no_checkups':'Nessuna','badge.todo_n':'{n} da fare','badge.all_done':'Tutto fatto','badge.no_license':'Senza licenza','badge.expired':'Scaduta','badge.days_left':'{n}g rimasti','badge.valid':'Valida','badge.no_data':'Nessun dato','badge.days_to_renew':'{n}g al rinnovo','badge.active':'Attiva','badge.total_n':'₪{n}',
+  /* Profile */
+  'profile.basic_info':'Info di base','profile.name':'Nome','profile.breed':'Razza','profile.dob':'Data di nascita','profile.age':'Età (anni)','profile.weight':'Peso (kg)','profile.chip':'Microchip','profile.allergies':'Allergie e note mediche','profile.vet':'Veterinario','profile.vet_phone':'Telefono vet','profile.vet_hospital':'Ospedale veterinario','profile.hospital_phone':'Telefono ospedale','profile.insurance':'Assicurazione','profile.emg1':'Contatto di emergenza 1','profile.emg2':'Contatto di emergenza 2','profile.contact_name':'Nome contatto','profile.relationship':'Relazione','profile.phone':'Telefono','profile.food_prefs':'Preferenze cibo','profile.likes':'Cibi preferiti','profile.dislikes':'Cibi da evitare','profile.edit':'✎ Modifica','profile.done':'✓ Fatto',
+  'profile.export':'Esporta','profile.export.docs':'Documenti & polizze','profile.export.docs.sub':'PDF licenza, polizza, condizioni','profile.export.history':'Storico in PDF','profile.export.history.sub':'Riepilogo completo','profile.export.backup':'Backup dati (.json)','profile.export.backup.sub':"Esporta lo stato dell'app",
+  'profile.ph.chip':'15 cifre','profile.ph.allergies':'es. pollo, polline...','profile.ph.relationship':'es. vicina, parente','profile.ph.relationship2':'es. amico, sorella','profile.ph.like':'Aggiungi cibo o snack...','profile.ph.dislike':'Aggiungi cibo da evitare...','profile.ph.add':'+ Aggiungi','profile.ph.insurance':'Compagnia',
+  'hero.age':'Età','hero.weight':'Peso','hero.sex':'Sesso','hero.dob':'Nato il','hero.years':'anni',
+  /* Vaccines */
+  'vax.overdue_n':'In ritardo ({n})','vax.upcoming':'Prossimi','vax.completed':'Completati','vax.status.done':'Fatto','vax.status.upcoming':'Prossimo','vax.status.overdue':'In ritardo','vax.add_section':'Aggiungi vaccino','vax.ph.name':'Nome vaccino','vax.opt.done':'Fatto','vax.opt.upcoming':'Prossimo','vax.add_btn':'Aggiungi',
+  'vax.cta.title':'Sincronizza il calendario','vax.cta.sub':'Esporta tutti gli eventi futuri',
+  /* Calendar */
+  'cal.banner_n':'Hai {n} cose da fare ora','cal.dow':'L,M,M,G,V,S,D','cal.today':'Oggi','cal.prev':'‹','cal.next':'›','cal.todo':'Da fare','cal.todo_n':'Da fare ({n})','cal.done':'Fatti','cal.no_pending':'Tutto in ordine — nessuna visita in sospeso.','cal.older_n':'… e altre {n} voci più vecchie','cal.add_section':'Aggiungi visita','cal.ph.title':'es. Visita annuale','cal.ph.notes':'Note (opzionale)','cal.add_btn':'Aggiungi','cal.late':'In ritardo','cal.tip.done':'Segna come fatto','cal.tip.undo':'Segna come non fatto','cal.tip.remove':'Rimuovi','cal.upcoming':'Pianificati',
+  /* Weights */
+  'weights.current':'Peso attuale','weights.last_change':'da ultima','weights.first_change':'da prima','weights.measurements':'Misure','weights.history':'Cronologia','weights.chart':'Andamento','weights.add':'Aggiungi misurazione','weights.ph_kg':'Peso (kg)','weights.add_btn':'Aggiungi','weights.empty':'Nessuna misurazione ancora.','weights.confirm_del':'Eliminare questa misurazione?','weights.no_change':'invariato','weights.need_more':"Aggiungi un'altra misurazione per vedere l'andamento",
+  /* License */
+  'lic.details':'Dati licenza','lic.number':'Numero licenza','lic.valid_until':'Valida fino al','lic.issued_to':'Intestatario','lic.issuer':'Ente','lic.document':'Documento','lic.no_file':'Nessun PDF allegato','lic.pdf_local':'PDF · sul tuo dispositivo','lic.open':'Apri','lic.expired_n':'La licenza è scaduta {n} giorni fa.','lic.expires_today':'La licenza scade oggi.','lic.expires_in':'La licenza scade tra {n} giorni ({date}).',
+  /* Renew chip */
+  'renew.expired_n':'Scaduta {n}g fa','renew.today':'Scade oggi','renew.in_n':'{n}g al rinnovo',
+  /* Insurance */
+  'ins.year_current':'Anno corrente','ins.next_renewal':'Prossimo rinnovo','ins.policy_end':'Scadenza polizza','ins.total_paid':'Totale versato','ins.in_n_days':'tra {n} giorni','ins.years_total_n':'{n} anni totali','ins.years_filled_n':'{n}/{tot} compilati','ins.policy_data':'Dati polizza','ins.amounts':'Importi e limiti','ins.contacts':'Contatti','ins.chronology':'Cronologia anni','ins.trend':'Andamento premio','ins.clauses':'Clausole e condizioni','ins.document':'Documento polizza','ins.no_clauses':'Nessuna clausola registrata.','ins.clause_ph':'Es. Franchigia ₪500 per visita','ins.add_clause':'+ Aggiungi clausola',
+  'ins.year.in_progress':'In corso','ins.year.paid':'Pagato','ins.year.upcoming':'Da pagare','ins.year.final':'Ultimo','ins.year.premium':'Premio','ins.year.notes':'Note','ins.year.notes_ph':'Opzionale','ins.year.vs_prev':'vs anno prec.:',
+  'ins.lbl.company':'Agenzia','ins.lbl.policy':'Numero polizza','ins.lbl.purchase':'Data acquisto','ins.lbl.start':'Inizio polizza','ins.lbl.end':'Fine polizza','ins.lbl.cap':'Massimale annuo (₪)','ins.lbl.prethr':'Soglia pre-approv. (₪)','ins.lbl.deduct':'Franchigia','ins.lbl.bday':'Pensione: ₪/giorno','ins.lbl.bcap':'Pensione: cap annuo (₪)','ins.lbl.email_help':'Email Shomera','ins.lbl.phone_help':'Tel. Shomera','ins.lbl.fax':'Fax Shomera','ins.lbl.email_chayuta':'Email Chayuta',
+  /* Wallet */
+  'wal.this_week':'Settimana','wal.this_year':"Quest'anno",'wal.all_time':'Totale','wal.tx_n':'{n} transaz.','wal.total_count':'{tot} totali','wal.by_cat':'Per categoria','wal.tx':'Transazioni','wal.all':'Tutte','wal.add_section':'Aggiungi spesa','wal.ph.desc':'Descrizione','wal.ph.amount':'₪','wal.add_btn':'Aggiungi','wal.tbd':'da inserire','wal.tip.edit':'Modifica','wal.tip.delete':'Elimina','wal.save':'Salva','wal.cancel':'Annulla','wal.confirm_del':'Eliminare questa voce dalle spese?',
+  'cat.vaccine':'Vaccino','cat.checkup':'Visita','cat.treats':'Snack','cat.insurance':'Assicurazione','cat.emergency':'Emergenza','cat.other':'Altro',
+  /* ICS */
+  'ics.export_btn':'📅 Esporta calendario (.ics)','ics.export_help':'Scarica un file calendario con tutti gli eventi futuri di Charlie.','ics.license_renewal':'🐶 Charlie — Rinnovo licenza Tel Aviv','ics.insurance_renewal':'🐶 Charlie — Rinnovo polizza Chayuta','ics.insurance_end':'🐶 Charlie — Scadenza polizza Chayuta','ics.vaccine':'💉 Charlie — Vaccino','ics.checkup':'🩺 Charlie','ics.empty':'Nessun evento futuro da esportare.',
+  'export.preparing':'Preparazione backup…','export.complete_n':'✓ Backup completo · {n} file inclusi','export.partial_n':'Backup parziale · {ok} file, {fail} bloccati','export.state_only':'Backup solo dati','toast.saved':'Salvato','toast.save_error':'Errore di salvataggio',
+  'doc.upload':'+ Carica','doc.replace':'Sostituisci','doc.upload_terms':'+ Condizioni','doc.replace_terms':'Sostituisci condizioni',
+  'upload.uploading':'Caricamento…','upload.done':'File caricato','upload.error':'Caricamento fallito',
+  'btn.add':'Aggiungi'
+},
+en: {
+  'brand.subtitle':'Health & finance',
+  'side.section.overview':'Overview','side.section.health':'Health','side.section.documents':'Documents','side.section.finance':'Finance',
+  'nav.profile':'Profile','nav.health':'Health','nav.docs':'Documents','nav.wallet':'Wallet','nav.vaccines':'Vaccines','nav.checkups':'Check-ups','nav.weights':'Weight','nav.license':'License','nav.insurance':'Insurance',
+  'mobile.greeting':'Hi,',
+  'desk.search':'Search vaccines, check-ups, expenses…',
+  'desk.export_calendar':'📅 Export calendar','desk.backup':'💾 Backup',
+  'health.tab.vaccines':'Vaccines','health.tab.checkups':'Check-ups','health.tab.weights':'Weight',
+  'docs.tab.license':'License','docs.tab.insurance':'Insurance',
+  'main.profile.title':"{name}'s <span class=\"script\">profile</span>",'main.profile.sub':'Everything you need to know',
+  'main.health.title':"{name}'s <span class=\"script\">health</span>",'main.health.sub':'Vaccines, check-ups & weight','main.health.vax_sub':'Vaccines & weight',
+  'main.checkups.title':'Upcoming <span class="script">check-ups</span>','main.checkups.sub':'Future check-ups & calendar',
+  'main.docs.title':'<span class="script">Documents</span>','main.docs.sub':'License & insurance',
+  'main.wallet.title':'<span class="script">Spending</span>','main.wallet.sub':"{name}'s spending overview",
+  'badge.personal':'Personal','badge.all_clear':'All clear','badge.overdue_n':'{n} overdue','badge.no_checkups':'None','badge.todo_n':'{n} to do','badge.all_done':'All done','badge.no_license':'No license','badge.expired':'Expired','badge.days_left':'{n}d left','badge.valid':'Valid','badge.no_data':'No data','badge.days_to_renew':'{n}d to renew','badge.active':'Active','badge.total_n':'₪{n}',
+  'profile.basic_info':'Basic info','profile.name':'Name','profile.breed':'Breed','profile.dob':'Date of birth','profile.age':'Age (years)','profile.weight':'Weight (kg)','profile.chip':'Microchip','profile.allergies':'Allergies & medical notes','profile.vet':'Vet','profile.vet_phone':'Vet phone','profile.vet_hospital':'Vet hospital','profile.hospital_phone':'Hospital phone','profile.insurance':'Insurance','profile.emg1':'Emergency contact 1','profile.emg2':'Emergency contact 2','profile.contact_name':'Contact name','profile.relationship':'Relationship','profile.phone':'Phone','profile.food_prefs':'Food preferences','profile.likes':'Likes','profile.dislikes':'Avoid','profile.edit':'✎ Edit','profile.done':'✓ Done',
+  'profile.export':'Export','profile.export.docs':'Documents & policies','profile.export.docs.sub':'PDF license, policy, terms','profile.export.history':'History as PDF','profile.export.history.sub':'Full summary','profile.export.backup':'Data backup (.json)','profile.export.backup.sub':'Export app state',
+  'profile.ph.chip':'15-digit number','profile.ph.allergies':'e.g. chicken, pollen…','profile.ph.relationship':'e.g. neighbour','profile.ph.relationship2':'e.g. friend, sibling','profile.ph.like':'Add food or treat…','profile.ph.dislike':'Add food to avoid…','profile.ph.add':'+ Add','profile.ph.insurance':'Provider name',
+  'hero.age':'Age','hero.weight':'Weight','hero.sex':'Sex','hero.dob':'Born','hero.years':'years',
+  'vax.overdue_n':'Overdue ({n})','vax.upcoming':'Upcoming','vax.completed':'Completed','vax.status.done':'Done','vax.status.upcoming':'Upcoming','vax.status.overdue':'Overdue','vax.add_section':'Add vaccine','vax.ph.name':'Vaccine name','vax.opt.done':'Done','vax.opt.upcoming':'Upcoming','vax.add_btn':'Add',
+  'vax.cta.title':'Sync your calendar','vax.cta.sub':'Export all upcoming events',
+  'cal.banner_n':'You have {n} things to do now','cal.dow':'M,T,W,T,F,S,S','cal.today':'Today','cal.prev':'‹','cal.next':'›','cal.todo':'To do','cal.todo_n':'To do ({n})','cal.done':'Done','cal.no_pending':'All set — no pending check-ups.','cal.older_n':'… and {n} older entries','cal.add_section':'Add check-up','cal.ph.title':'e.g. Annual exam','cal.ph.notes':'Notes (optional)','cal.add_btn':'Add','cal.late':'Late','cal.tip.done':'Mark as done','cal.tip.undo':'Mark as not done','cal.tip.remove':'Remove','cal.upcoming':'Planned',
+  'weights.current':'Current weight','weights.last_change':'since last','weights.first_change':'since first','weights.measurements':'Entries','weights.history':'History','weights.chart':'Trend','weights.add':'Add measurement','weights.ph_kg':'Weight (kg)','weights.add_btn':'Add','weights.empty':'No measurements yet.','weights.confirm_del':'Delete this measurement?','weights.no_change':'unchanged','weights.need_more':'Add another measurement to see the trend',
+  'lic.details':'License details','lic.number':'License number','lic.valid_until':'Valid until','lic.issued_to':'Issued to','lic.issuer':'Issuer','lic.document':'Document','lic.no_file':'No file attached','lic.pdf_local':'PDF · on this device','lic.open':'Open','lic.expired_n':'Your license expired {n} days ago.','lic.expires_today':'Your license expires today.','lic.expires_in':'Your license expires in {n} days ({date}).',
+  'renew.expired_n':'Expired {n}d ago','renew.today':'Renews today','renew.in_n':'{n}d to renewal',
+  'ins.year_current':'Current year','ins.next_renewal':'Next renewal','ins.policy_end':'Policy end','ins.total_paid':'Total paid','ins.in_n_days':'in {n} days','ins.years_total_n':'{n} years total','ins.years_filled_n':'{n}/{tot} filled','ins.policy_data':'Policy data','ins.amounts':'Amounts & limits','ins.contacts':'Contacts','ins.chronology':'Year by year','ins.trend':'Premium trend','ins.clauses':'Clauses & conditions','ins.document':'Policy document','ins.no_clauses':'No clauses recorded.','ins.clause_ph':'E.g. ₪500 deductible per visit','ins.add_clause':'+ Add clause',
+  'ins.year.in_progress':'In progress','ins.year.paid':'Paid','ins.year.upcoming':'To pay','ins.year.final':'Final','ins.year.premium':'Premium','ins.year.notes':'Notes','ins.year.notes_ph':'Optional','ins.year.vs_prev':'vs prev year:',
+  'ins.lbl.company':'Agency','ins.lbl.policy':'Policy number','ins.lbl.purchase':'Purchase date','ins.lbl.start':'Policy start','ins.lbl.end':'Policy end','ins.lbl.cap':'Annual cap (₪)','ins.lbl.prethr':'Pre-approval threshold (₪)','ins.lbl.deduct':'Deductible','ins.lbl.bday':'Boarding: ₪/day','ins.lbl.bcap':'Boarding: yearly cap (₪)','ins.lbl.email_help':'Shomera email','ins.lbl.phone_help':'Shomera phone','ins.lbl.fax':'Shomera fax','ins.lbl.email_chayuta':'Chayuta email',
+  'wal.this_week':'This week','wal.this_year':'This year','wal.all_time':'All time','wal.tx_n':'{n} txn','wal.total_count':'{tot} total','wal.by_cat':'By category','wal.tx':'Transactions','wal.all':'All','wal.add_section':'Add expense','wal.ph.desc':'Description','wal.ph.amount':'₪','wal.add_btn':'Add','wal.tbd':'to fill','wal.tip.edit':'Edit','wal.tip.delete':'Delete','wal.save':'Save','wal.cancel':'Cancel','wal.confirm_del':'Delete this entry?',
+  'cat.vaccine':'Vaccine','cat.checkup':'Check-up','cat.treats':'Treats','cat.insurance':'Insurance','cat.emergency':'Emergency','cat.other':'Other',
+  'ics.export_btn':'📅 Export calendar (.ics)','ics.export_help':"Download a calendar file with all of Charlie's upcoming events.",'ics.license_renewal':'🐶 Charlie — Tel Aviv license renewal','ics.insurance_renewal':'🐶 Charlie — Chayuta insurance renewal','ics.insurance_end':'🐶 Charlie — Chayuta policy ends','ics.vaccine':'💉 Charlie — Vaccine','ics.checkup':'🩺 Charlie','ics.empty':'No future events to export.',
+  'export.preparing':'Preparing backup…','export.complete_n':'✓ Complete backup · {n} files included','export.partial_n':'Partial backup · {ok} files, {fail} blocked','export.state_only':'Data-only backup','toast.saved':'Autosaved','toast.save_error':'Save failed',
+  'doc.upload':'+ Upload','doc.replace':'Replace','doc.upload_terms':'+ Terms','doc.replace_terms':'Replace terms',
+  'upload.uploading':'Uploading…','upload.done':'Uploaded','upload.error':'Upload failed',
+  'btn.add':'Add'
+}
+};
+
+function t(key,params){
+  const lang=(S&&S.lang)||'it';
+  let str=(T[lang]&&T[lang][key])||(T.it&&T.it[key])||key;
+  if(params){Object.keys(params).forEach(k=>{str=str.split('{'+k+'}').join(params[k]);});}
+  return str;
+}
+
+/* =================== STATE / DEFAULTS =================== */
+const DEFAULTS={
+  profile:{name:'Charlie',breed:'Mixed (מעורב)',birthdate:'2021-11-01',age:'',weight:'',chip:'939000007249671',allergies:'',
+    vet:'Veterinario Toran TLV (Dr. Avraham Kovrasky)',insurance:'Chayuta — polizza 7913061941',
+    vet_phone:'03-6209929',vet_hospital:'Veterinario Toran — Filiale Florentin',hospital_phone:'03-5290023',
+    emg_name:'',emg_phone:'',emg_relation:'',
+    emg2_name:'',emg2_phone:'',emg2_relation:'',
+    food_likes:[],food_dislikes:[]},
+  vaccines:[
+    {name:'Rabies vaccine (חיסון כלבת)',date:'2024-02-26',type:'done'},
+    {name:'DHPP / Hexavalent (חיסון משושה)',date:'2024-02-26',type:'done'},
+    {name:'DHPP / Hexavalent (חיסון משושה)',date:'2025-02-17',type:'done'},
+    {name:'Rabies vaccine (חיסון כלבת)',date:'2026-03-08',type:'done'},
+    {name:'DHPP / Hexavalent (חיסון משושה)',date:'2026-03-08',type:'done'},
+    {name:'DHPP annual booster (חיסון משושה)',date:'2027-03-01',type:'upcoming'},
+    {name:'Rabies booster (חיסון כלבת)',date:'2028-03-08',type:'upcoming'},
+  ],
+  weights:[],
+  checkups:[
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2024-04-08',notes:'Trattamento eseguito',done:true},
+    {title:'Deworming pill (תילוע)',date:'2024-07-08',notes:'Sverminazione eseguita',done:true},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2024-08-05',notes:'Trattamento eseguito',done:true},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2025-02-03',notes:'Trattamento eseguito',done:true},
+    {title:'Deworming pill (תילוע)',date:'2025-02-10',notes:'Sverminazione eseguita',done:true},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2025-05-12',notes:'Trattamento eseguito',done:true},
+    {title:'Deworming pill (תילוע)',date:'2025-08-11',notes:'Sverminazione eseguita',done:true},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2025-10-08',notes:'Trattamento eseguito',done:true},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2026-01-12',notes:'Trattamento eseguito',done:true},
+    {title:'Deworming pill (תילוע)',date:'2026-04-13',notes:'Promemoria ricevuto — ancora da fare',done:false},
+    {title:'Heartworm prevention (תולעת הפארק)',date:'2026-04-27',notes:'Promemoria ricevuto — ancora da fare',done:false},
+    {title:'Deworming pill (תילוע)',date:'2026-05-20',notes:'Pillola sverminante — da somministrare a Charlie',done:false},
+    {title:'Tel Aviv license renewal (רישיון להחזקת כלב)',date:'2027-03-08',notes:'Rinnovo annuale licenza comunale',done:false},
+  ],
+  calendarMonth:'',
+  license:{number:'V9080752026-067',expiry:'2027-03-08',issued_to:'Fabiana Moresco',issuer:'Tel Aviv-Yafo Municipality',file:'DogLicense.pdf'},
+  insurance:{
+    company:'Chayuta (חיותא)',underwriter:'Shomera (שומרה)',
+    underwriter_address:'Hasivim 23, Petach Tikva, CAP 4959381',
+    branch:'791',policy_number:'7913061941',full_policy_number:'791306194124',
+    owner:'Fabiana Moresco',owner_id:'342397700',owner_address:'Shlomo Hamelech 98 ap. 9, Tel Aviv-Yafo, CAP 69989',
+    insured:'Charlie',chip:'939000007249671',pet_age_at_start:1,
+    contact_email:'sherut@shomera.co.il',contact_phone:'03-9258000',contact_fax:'03-9291445',
+    agent_email:'crm@chayuta.com',agent_name:'Chayuta Insurance Agency (2002) Ltd — n. 975631-00',
+    payment_method:'Carta Visa terminante 9523, 5 rate mensili',
+    coverage_track:'Pacchetto 1 — rimborso spese mediche per malattia o incidente',
+    annual_cap:20000,pre_approval_threshold:10000,deductible:'10% del danno, minimo 250 ₪ per richiesta',
+    waiting_period_days:45,accident_grace_hours:72,boarding_per_day:200,boarding_yearly_cap:420,
+    edition:'Dicembre 2022',file:'policy_791306194124.pdf',file_label:'Polizza anno 2 (2024-2025)',
+    terms_file:'terms.pdf',terms_label:'Condizioni generali (mhd. 12/2022)',
+    purchase_date:'2023-07-18',start_date:'2023-07-01',end_date:'2028-06-30',
+    years:[
+      {label:'Anno 1',start:'2023-07-01',end:'2024-06-30',premium:'',notes:'Acquisto polizza 18 luglio 2023 — premio non disponibile nei PDF'},
+      {label:'Anno 2',start:'2024-07-01',end:'2025-06-30',premium:'923',notes:'Età cane: 2 anni · Carta Visa ****9523 · 5 rate mensili'},
+      {label:'Anno 3',start:'2025-07-01',end:'2026-06-30',premium:'1017',notes:'Età cane: 3 anni · Anno corrente'},
+      {label:'Anno 4',start:'2026-07-01',end:'2027-06-30',premium:'1123',notes:'Età cane: 4 anni · Da pagare'},
+      {label:'Anno 5',start:'2027-07-01',end:'2028-06-30',premium:'1235',notes:'Età cane: 5 anni · Ultimo anno della polizza'}
+    ],
+    clauses:[
+      'Massimale annuo: ₪20.000 per anno di assicurazione',
+      'Per spese mediche oltre ₪10.000 serve pre-approvazione di Shomera',
+      'Franchigia (השתתפות עצמית): 10% del danno, minimo ₪250 per richiesta',
+      "Periodo di carenza (תקופת אכשרה): 45 giorni dall'inizio polizza — malattie sorte in carenza NON sono coperte",
+      "Copertura incidenti: parte 72 ore dopo l'inizio polizza",
+      'Estensione pensione: ₪200/giorno fino a ₪420/anno se il proprietario è ricoverato/allettato (esclusi i primi 3 giorni)',
+      'Fisioterapia/idroterapia: max 4 trattamenti per anno di assicurazione, non cumulabili tra anni',
+      'Visite specialistiche o ricovero: serve referral del veterinario curante (eccetto incidenti)',
+      'NON coperti: vaccini, antiparassitari, sterilizzazione (se non per motivo medico), problemi comportamentali, addestramento, denti/gengive (se non da incidente), allergie, dialisi',
+      'NON coperti: tariffe licenza, microchip, medicina alternativa, dieta/cibo dietetico, visite a domicilio',
+      'NON coperti: malattie pre-esistenti, gravidanza/parto/cesareo, malformazioni congenite, esami genetici',
+      'NON coperti: malattie vaccinabili (rabbia, parvo, ecc.) se il cane non è stato vaccinato in regola — DHPP annuale, rabbia annuale e/o trattamento heartworm',
+      'NON coperti: cane senza licenza valida durante il periodo di copertura',
+      'In caso di morte del cane: contattare Shomera per cancellare la polizza (sherut@shomera.co.il, fax 03-9291445)',
+      "Polizza non pagata entro 45 giorni dall'inizio → procedura di cancellazione automatica",
+      'Storno per addebito non onorato: ₪18 di spese',
+      'Tasso massimo interessi rate dilazionate: 6% annuo',
+      "Pagamento in contanti entro 28 giorni dall'inizio = nessun interesse né adeguamento indice",
+      "Copertura solo entro i confini territoriali di Israele (esclusi territori dell'Autorità Palestinese)",
+      'NON coperti: incidenti durante corse/lotte tra cani o sport estremi'
+    ]
+  },
+  expenses:[
+    {name:'Polizza Chayuta — Anno 2 (Visa ****9523, 5 rate)',cat:'insurance',date:'2024-07-01',amount:923},
+    {name:'Polizza Chayuta — Anno 3 (in corso, 5 rate)',cat:'insurance',date:'2025-07-01',amount:1017},
+    {name:'Comune Tel Aviv — vaccini + licenza + chip (ricevuta 169772)',cat:'vaccine',date:'2026-01-27',amount:61.5},
+    {name:'Vet Toran — Apoquel 16mg ×10 (medicina antiprurito/allergia, IVA 17%)',cat:'other',date:'2023-02-21',amount:130,inv:'141015-39653'},
+    {name:'Vet Toran — Tassa rabbia per cane sterilizzato (ricevuta)',cat:'vaccine',date:'2023-03-01',amount:55.5,inv:'541015-977'},
+    {name:'Vet Toran — Visita: vaccino DHPP esavalente + Apoquel ×7 + Bravecto antipulci + rinnovo abbonamento 2023 (3 rate Visa ****7212)',cat:'vaccine',date:'2023-03-01',amount:930,inv:'141015-39882'},
+    {name:'Vet Toran — Synulox 500mg ×10 (antibiotico amoxicillina/ac.clavulanico)',cat:'other',date:'2023-07-22',amount:99,inv:'141015-44840'},
+    {name:'Vet Toran — 🚨 EMERGENZA Natale: induzione vomito (apomorfina + metoclopramide + carbone attivo) — Charlie ha ingerito qualcosa',cat:'emergency',date:'2023-12-25',amount:294,inv:'141015-49813'},
+    {name:'Vet Toran — Rinnovo abbonamento annuale 2023 (3 rate Visa ****5046)',cat:'other',date:'2024-02-26',amount:603,inv:'141015-51673'},
+    {name:'Vet Toran — Bravecto 10-20kg 500mg (antipulci/zecche, copre 3 mesi)',cat:'other',date:'2024-05-11',amount:236,inv:'141015-54158'},
+    {name:'Vet Toran Florentin — Rinnovo abbonamento Basic 2025 (3 rate Visa ****7255)',cat:'other',date:'2025-02-19',amount:610,inv:'141016-35829'},
+    {name:'Vet Toran Florentin — 🚨 EMERGENZA: induzione vomito (apomorfina + metoclopramide) + visita + heartworm — secondo episodio',cat:'emergency',date:'2025-07-31',amount:236.7,inv:'141016-39621'},
+    {name:'Vet Toran — Rinnovo abbonamento Basic 2025 (3 rate Visa ****9523, fatt. 141015-73376)',cat:'other',date:'2026-02-17',amount:610,inv:'141015-73376'},
+  ],
+  filter:'all',
+  lang:'it'
+};
+
+function loadState(){ return {}; /* populated by boot() from Supabase */ }
+function saveState(){ saveStateDebounced(); }
+let toastTimer;
+function showToast(msg){
+  const tEl=document.getElementById('toast');const msgEl=document.getElementById('toast-msg');
+  msgEl.textContent=msg||t('toast.saved');
+  tEl.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>tEl.classList.remove('show'),1500);
+}
+
+const S=loadState();
+
+/* Migrations + backfill — invoked by boot() after Supabase state is merged into S. */
+function runMigrations(){
+  if(!S.lang||(S.lang!=='it'&&S.lang!=='en')) S.lang='it';
+  if(!Array.isArray(S.weights)) S.weights=[];
+  (function backfillProfile(){
+    if(!S.profile||typeof S.profile!=='object'){S.profile=JSON.parse(JSON.stringify(DEFAULTS.profile));return;}
+    let changed=false;
+    Object.keys(DEFAULTS.profile).forEach(k=>{
+      const cur=S.profile[k];const def=DEFAULTS.profile[k];
+      if(Array.isArray(def)){if(!Array.isArray(cur)){S.profile[k]=JSON.parse(JSON.stringify(def));changed=true;}}
+      else if(cur===undefined||cur===null||cur===''){if(def!==''&&def!==undefined&&def!==null){S.profile[k]=def;changed=true;}}
+    });
+    if(changed) saveState();
+  })();
+  if(!Array.isArray(S.checkups)) S.checkups=JSON.parse(JSON.stringify(DEFAULTS.checkups||[]));
+  if(!S.calendarMonth){const _d=new Date();S.calendarMonth=_d.getFullYear()+'-'+String(_d.getMonth()+1).padStart(2,'0');}
+  if(!S.license||typeof S.license!=='object') S.license=JSON.parse(JSON.stringify(DEFAULTS.license));
+  if(!S.insurance||typeof S.insurance!=='object'||!Array.isArray(S.insurance.years)) S.insurance=JSON.parse(JSON.stringify(DEFAULTS.insurance));
+  if(!Array.isArray(S.insurance.clauses)) S.insurance.clauses=[];
+  (function backfillInsurance(){
+    const D=DEFAULTS.insurance;
+    Object.keys(D).forEach(k=>{
+      if(k==='years'||k==='clauses') return;
+      if(S.insurance[k]===undefined||S.insurance[k]===''||S.insurance[k]===null) S.insurance[k]=D[k];
+    });
+    D.years.forEach((dy,i)=>{
+      if(!S.insurance.years[i]) S.insurance.years[i]={...dy};
+      else{['premium','notes','start','end','label'].forEach(f=>{if(S.insurance.years[i][f]===undefined||S.insurance.years[i][f]==='') S.insurance.years[i][f]=dy[f];});}
+    });
+    if(!S.insurance.clauses.length) S.insurance.clauses=JSON.parse(JSON.stringify(D.clauses));
+    if(!Array.isArray(S.expenses)) S.expenses = JSON.parse(JSON.stringify(DEFAULTS.expenses||[]));
+    if(!Array.isArray(S.vaccines)) S.vaccines = JSON.parse(JSON.stringify(DEFAULTS.vaccines||[]));
+    saveState();
+  })();
+  (function migrateCheckupDoneFlag(){
+    if(!Array.isArray(S.checkups)) return;
+    let changed=false;
+    S.checkups.forEach(c=>{if(typeof c.done!=='boolean'){c.done=false;changed=true;}});
+    if(changed) saveState();
+  })();
+  (function migrateAddDeworming2026May20(){
+    if(!Array.isArray(S.checkups)) return;
+    const has=S.checkups.some(c=>c&&c.date==='2026-05-20'&&/deworm/i.test(c.title||''));
+    if(has) return;
+    S.checkups.push({title:'Deworming pill (תילוע)',date:'2026-05-20',notes:'Pillola sverminante — da somministrare a Charlie',done:false});
+    saveState();
+  })();
+}
+
+let saveTimer;
+function debouncedSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveState(),400);}
+
+/* =================== HELPERS =================== */
+const cats={
+  vaccine:{icon:'💉',bg:'#F7D9D2',color:'#D55454',label:'cat.vaccine'},
+  checkup:{icon:'🩺',bg:'#E5EFE9',color:'#2A7263',label:'cat.checkup'},
+  treats:{icon:'🦴',bg:'#F8E2B8',color:'#C5841C',label:'cat.treats'},
+  insurance:{icon:'🛡️',bg:'#E8EFD1',color:'#639922',label:'cat.insurance'},
+  emergency:{icon:'🚨',bg:'#F7D9D2',color:'#D55454',label:'cat.emergency'},
+  other:{icon:'📋',bg:'#ECE5D2',color:'#8A8675',label:'cat.other'}
+};
+function catLabel(key){return cats[key]?t(cats[key].label):key;}
+
+function todayISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function _loc(){return S&&S.lang==='en'?'en-GB':'it-IT';}
+function fd(d){if(!d) return '—';return new Date(d+'T12:00:00').toLocaleDateString(_loc(),{day:'numeric',month:'long',year:'numeric'});}
+function fdShort(d){if(!d) return '—';return new Date(d+'T12:00:00').toLocaleDateString(_loc(),{day:'numeric',month:'short',year:'numeric'});}
+function v(id){const e=document.getElementById(id);return e?e.value:'';}
+function calcAge(dob){if(!dob) return '';const b=new Date(dob+'T12:00:00');const n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate())) a--;return a;}
+function escapeHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function hebOf(title){if(!title) return '';const m=title.match(/\(([^)]+)\)/);return m?m[1]:title;}
+
+function daysToRenewal(){
+  if(!S.license||!S.license.expiry) return null;
+  const today=new Date();today.setHours(0,0,0,0);
+  const exp=new Date(S.license.expiry+'T12:00:00');
+  if(isNaN(exp.getTime())) return null;
+  return Math.floor((exp-today)/86400000);
+}
+function daysToInsuranceRenewal(){
+  const I=S.insurance;
+  if(!I||!Array.isArray(I.years)||!I.years.length) return null;
+  const today=todayISO();
+  for(const y of I.years){if(y.start>today){const t=new Date();t.setHours(0,0,0,0);const exp=new Date(y.start+'T12:00:00');return Math.floor((exp-t)/86400000);}}
+  const last=I.years[I.years.length-1];
+  if(last&&last.end){const t=new Date();t.setHours(0,0,0,0);const exp=new Date(last.end+'T12:00:00');return Math.floor((exp-t)/86400000);}
+  return null;
+}
+function insuranceYearStatus(y,today){
+  if(y.start<=today&&today<=y.end) return 'active';
+  if(y.end<today) return 'paid';
+  return 'upcoming';
+}
+
+/* =================== STATIC TEXT REFRESH =================== */
+function applyStaticTexts(lang){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.dataset.i18n;const val=T[lang][k];if(val!==undefined) el.textContent=val;
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    const k=el.dataset.i18nHtml;const val=T[lang][k];if(val!==undefined) el.innerHTML=val;
+  });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el=>{
+    const [attr,k]=el.dataset.i18nAttr.split(':');const val=T[lang][k];if(val!==undefined) el.setAttribute(attr,val);
+  });
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  const tog=document.getElementById('lang-toggle');
+  if(tog) tog.textContent=lang==='it'?'🇬🇧':'🇮🇹';
+}
+
+function setLang(lang){
+  if(!T[lang]) return;
+  S.lang=lang;
+  saveState();
+  applyStaticTexts(lang);
+  refreshAll();
+}
+
+/* =================== RENDER: PROFILE =================== */
+let _editProfile=false;
+function toggleProfileEdit(){_editProfile=!_editProfile;refreshProfile();}
+
+function renderProfile(){
+  const p=S.profile;
+  const editing=_editProfile;
+  const name=p.name||'Charlie';
+  const age=calcAge(p.birthdate);
+  const latestW=[...S.weights].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const wKg=latestW?parseFloat(latestW.weight).toFixed(1)+' kg':(p.weight?p.weight+' kg':'—');
+
+  const f=(label,id,value,opts)=>{
+    opts=opts||{};
+    if(editing){
+      const ty=opts.type?` type="${opts.type}"`:'';
+      const ph=opts.ph?` placeholder="${escapeHtml(opts.ph)}"`:'';
+      return `<div class="field"><label>${label}</label><input id="${id}"${ty}${ph} value="${escapeHtml(value||'')}"></div>`;
+    }
+    let display=value||'<span class="muted">—</span>';
+    if(opts.type==='date'&&value) display=fd(value);
+    return `<div class="field"><label>${label}</label><div class="v">${display}</div></div>`;
+  };
+
+  const tagArea=(arr,type)=>{
+    const color=type==='like'?'green':'red';
+    if(editing){
+      const chips=arr.map((tag,i)=>`<span class="tag tag-${color}">${escapeHtml(tag)}<span class="tag-remove" onclick="removeTag('${type}',${i})">×</span></span>`).join('');
+      return `<div class="tag-wrap" id="${type}-wrap">${chips||'<span style="font-size:11px;color:var(--text-3);font-style:italic">—</span>'}</div>
+        <div class="tag-add">
+          <input id="tag-input-${type}" placeholder="${t('profile.ph.'+type)}" onkeydown="if(event.key==='Enter')addTag('${type}')">
+          <button class="${color}" onclick="addTag('${type}')">${t('profile.ph.add')}</button>
+        </div>`;
+    }
+    return `<div class="tag-wrap">${arr.length?arr.map(tag=>`<span class="tag tag-${color}">${escapeHtml(tag)}</span>`).join(''):'<span style="font-size:11px;color:var(--text-3);font-style:italic">—</span>'}</div>`;
+  };
+
+  const heroChip=p.chip?`<span class="chip orange" style="margin-top:8px;align-self:flex-start"><span class="chip-dot"></span>Chip ···${p.chip.slice(-4)}</span>`:'';
+
+  const heroCard=`<div class="hero">
+    <div class="hero-top">
+      <img class="hero-img" src="${_photoUrl||'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='}" alt="${escapeHtml(name)}" onclick="uploadProfilePhoto()" title="Click to change photo" style="cursor:pointer">
+      <div class="hero-meta">
+        <div class="hero-name">${escapeHtml(name)}</div>
+        <div class="hero-breed">${escapeHtml(p.breed||'—')}</div>
+        ${heroChip}
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="ic">🎂</div><div><div class="lbl">${t('hero.age')}</div><div class="val">${age!==''?age+' '+t('hero.years'):'—'}</div></div></div>
+      <div class="hero-stat"><div class="ic">⚖️</div><div><div class="lbl">${t('hero.weight')}</div><div class="val">${wKg}</div></div></div>
+      <div class="hero-stat"><div class="ic">🐾</div><div><div class="lbl">Chip</div><div class="val">···${p.chip?p.chip.slice(-4):'—'}</div></div></div>
+      <div class="hero-stat"><div class="ic">📅</div><div><div class="lbl">${t('hero.dob')}</div><div class="val">${p.birthdate?fdShort(p.birthdate):'—'}</div></div></div>
+    </div>
+  </div>`;
+
+  const editBtn=`<div class="profile-actions">
+    <button class="edit-pill ${editing?'editing':''}" onclick="toggleProfileEdit()">${editing?t('profile.done'):t('profile.edit')}</button>
+  </div>`;
+
+  return heroCard + editBtn + `
+    <div class="sec-label">${t('profile.basic_info')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      ${f(t('profile.name'),'p-name',p.name,{ph:'Charlie'})}
+      ${f(t('profile.breed'),'p-breed',p.breed,{ph:'Labrador'})}
+    </div>
+    <div class="field-pair">
+      ${f(t('profile.dob'),'p-birth',p.birthdate,{type:'date'})}
+      ${f(t('profile.age'),'p-age',p.age||(age||''),{type:'number',ph:'4'})}
+    </div>
+    <div class="field-pair">
+      ${f(t('profile.weight'),'p-weight',p.weight,{type:'number',ph:'12'})}
+      ${f(t('profile.chip'),'p-chip',p.chip,{ph:t('profile.ph.chip')})}
+    </div>
+    ${f(t('profile.allergies'),'p-allerg',p.allergies,{ph:t('profile.ph.allergies')})}
+
+    <div class="sec-label">${t('profile.vet')}</div>
+    ${f(t('profile.vet'),'p-vet',p.vet,{ph:'Dr. Cohen'})}
+    <div class="field-pair">
+      ${f(t('profile.vet_phone'),'p-vet-phone',p.vet_phone,{type:'tel',ph:'+972 50 000 0000'})}
+      ${f(t('profile.hospital_phone'),'p-hospital-phone',p.hospital_phone,{type:'tel',ph:'+972 3 000 0000'})}
+    </div>
+    ${f(t('profile.vet_hospital'),'p-vet-hospital',p.vet_hospital,{ph:'Tel Aviv Animal Hospital'})}
+    ${f(t('profile.insurance'),'p-ins',p.insurance,{ph:t('profile.ph.insurance')})}
+
+    <div class="sec-label">${t('profile.emg1')}</div>
+    <div class="field-pair">
+      ${f(t('profile.contact_name'),'p-emg-name',p.emg_name,{ph:'Sarah'})}
+      ${f(t('profile.relationship'),'p-emg-rel',p.emg_relation,{ph:t('profile.ph.relationship')})}
+    </div>
+    ${f(t('profile.phone'),'p-emg-phone',p.emg_phone,{type:'tel',ph:'+972 50 000 0000'})}
+
+    <div class="sec-label">${t('profile.emg2')}</div>
+    <div class="field-pair">
+      ${f(t('profile.contact_name'),'p-emg2-name',p.emg2_name,{ph:'David'})}
+      ${f(t('profile.relationship'),'p-emg2-rel',p.emg2_relation,{ph:t('profile.ph.relationship2')})}
+    </div>
+    ${f(t('profile.phone'),'p-emg2-phone',p.emg2_phone,{type:'tel',ph:'+972 50 000 0000'})}
+
+    <div class="sec-label">${t('profile.food_prefs')}</div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;color:var(--green-mid);text-transform:uppercase;letter-spacing:.5px">${t('profile.likes')}</div>
+      ${tagArea(p.food_likes,'like')}
+    </div>
+    <div class="card">
+      <div style="font-size:10px;font-weight:700;color:var(--red-mid);text-transform:uppercase;letter-spacing:.5px">${t('profile.dislikes')}</div>
+      ${tagArea(p.food_dislikes,'dislike')}
+    </div>
+
+    <div class="sec-label">${t('profile.export')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <a class="doc-row" href="Charlie_Documenti.pdf" target="_blank"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="Charlie_Storico.pdf" target="_blank"><div class="ic" style="background:var(--plum-bg)">📊</div><div class="nm">${t('profile.export.history')}<div class="sub">${t('profile.export.history.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="#" onclick="event.preventDefault();exportData()"><div class="ic" style="background:var(--green-bg)">💾</div><div class="nm">${t('profile.export.backup')}<div class="sub">${t('profile.export.backup.sub')}</div></div><div class="arr">›</div></a>
+    </div>
+  `;
+}
+
+const PROFILE_FIELDS={'p-name':'name','p-breed':'breed','p-birth':'birthdate','p-age':'age','p-weight':'weight','p-chip':'chip','p-allerg':'allergies','p-vet':'vet','p-ins':'insurance','p-vet-phone':'vet_phone','p-vet-hospital':'vet_hospital','p-hospital-phone':'hospital_phone','p-emg-name':'emg_name','p-emg-phone':'emg_phone','p-emg-rel':'emg_relation','p-emg2-name':'emg2_name','p-emg2-phone':'emg2_phone','p-emg2-rel':'emg2_relation'};
+function bindProfileListeners(){
+  Object.keys(PROFILE_FIELDS).forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',()=>{S.profile[PROFILE_FIELDS[id]]=el.value;debouncedSave();updateSidebar();});
+  });
+}
+
+function refreshProfile(){
+  const name=S.profile.name||'Charlie';
+  document.getElementById('head-profile').innerHTML=`<div><h2>${t('main.profile.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.profile.sub')}</div></div><span class="head-badge badge-teal">${t('badge.personal')}</span>`;
+  document.getElementById('body-profile').innerHTML=renderProfile();
+  bindProfileListeners();
+}
+
+function addTag(type){
+  const val=v('tag-input-'+type).trim();
+  if(!val) return;
+  if(type==='like') S.profile.food_likes.push(val);
+  else S.profile.food_dislikes.push(val);
+  saveState();
+  refreshProfile();
+}
+function removeTag(type,i){
+  if(type==='like') S.profile.food_likes.splice(i,1);
+  else S.profile.food_dislikes.splice(i,1);
+  saveState();
+  refreshProfile();
+}
+
+/* =================== RENDER: VACCINES =================== */
+function renderVaccines(){
+  const todayStr=todayISO();
+  const all=[...S.vaccines].sort((a,b)=>b.date.localeCompare(a.date));
+  const overdue=all.filter(v=>v.type!=='done'&&v.date<todayStr);
+  const upcoming=all.filter(v=>v.type!=='done'&&v.date>=todayStr);
+  const done=all.filter(v=>v.type==='done');
+
+  const card=(vax,idx)=>{
+    const isOverdue=vax.type!=='done'&&vax.date<todayStr;
+    const chipCls=vax.type==='done'?'teal':isOverdue?'red':'plum';
+    const chipLbl=vax.type==='done'?t('vax.status.done'):isOverdue?t('vax.status.overdue'):t('vax.status.upcoming');
+    return `<div class="list-item">
+      <div class="check ${vax.type==='done'?'done':isOverdue?'late':''}">${vax.type==='done'?'✓':isOverdue?'!':'○'}</div>
+      <div class="li-body"><div class="title">${escapeHtml(vax.name)}</div><div class="sub">${fdShort(vax.date)}</div></div>
+      <span class="chip ${chipCls}"><span class="chip-dot"></span>${chipLbl}</span>
+      <button class="x" onclick="removeVax(${idx})" title="${t('cal.tip.remove')}">×</button>
+    </div>`;
+  };
+  const indexOf=v=>S.vaccines.indexOf(v);
+
+  const cta=`<div class="hero-cta">
+    <div class="ic-circle">📅</div>
+    <div class="txt"><h3>${t('vax.cta.title')}</h3><p>${t('vax.cta.sub')}</p></div>
+    <button class="btn" onclick="exportICS()">.ics</button>
+  </div>`;
+
+  const overdueSec=overdue.length?`<div class="sec-label" style="color:var(--red)">${t('vax.overdue_n',{n:overdue.length})}</div>${overdue.map(v=>card(v,indexOf(v))).join('')}`:'';
+  const upcomingSec=upcoming.length?`<div class="sec-label">${t('vax.upcoming')} <span class="count-pill">${upcoming.length}</span></div>${upcoming.map(v=>card(v,indexOf(v))).join('')}`:'';
+  const doneSec=done.length?`<div class="sec-label">${t('vax.completed')} <span class="count-pill">${done.length}</span></div>${done.map(v=>card(v,indexOf(v))).join('')}`:'';
+
+  const addForm=`<div class="add-form">
+    <div class="lbl">${t('vax.add_section')}</div>
+    <div class="row">
+      <input id="vax-name" placeholder="${t('vax.ph.name')}">
+      <input id="vax-date" type="date" style="max-width:160px">
+      <select id="vax-type" style="max-width:130px"><option value="done">${t('vax.opt.done')}</option><option value="upcoming">${t('vax.opt.upcoming')}</option></select>
+      <button class="green" onclick="addVax()">${t('vax.add_btn')}</button>
+    </div>
+  </div>`;
+
+  return cta + overdueSec + upcomingSec + doneSec + addForm;
+}
+function addVax(){const name=v('vax-name').trim(),date=v('vax-date'),type=v('vax-type');if(!name||!date)return;S.vaccines.push({name,date,type});saveState();refreshHealth();updateSidebar();}
+function removeVax(idx){if(!confirm('Eliminare?'))return;S.vaccines.splice(idx,1);saveState();refreshHealth();updateSidebar();}
+
+/* =================== RENDER: CHECKUPS =================== */
+function renderCheckups(){
+  const [y,m]=S.calendarMonth.split('-').map(Number);
+  const monthName=new Date(y,m-1,1).toLocaleDateString(_loc(),{month:'long',year:'numeric'});
+  const firstDow=new Date(y,m-1,1).getDay();
+  const firstMonOffset=(firstDow+6)%7;
+  const daysInMonth=new Date(y,m,0).getDate();
+  const todayStr=todayISO();
+  const dows=t('cal.dow').split(',');
+
+  const cells=[];
+  for(let i=0;i<firstMonOffset;i++) cells.push({empty:true});
+  for(let d=1;d<=daysInMonth;d++){
+    const ds=y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const dayCheckups=S.checkups.filter(c=>c.date===ds);
+    cells.push({day:d,dateStr:ds,isToday:ds===todayStr,isPast:ds<todayStr,checkups:dayCheckups});
+  }
+  while(cells.length%7!==0) cells.push({empty:true});
+
+  const all=[...S.checkups].map((c,i)=>({...c,_idx:i}));
+  const todo=all.filter(c=>!c.done).sort((a,b)=>a.date.localeCompare(b.date));
+  const done=all.filter(c=>c.done).sort((a,b)=>b.date.localeCompare(a.date));
+
+  const dotColor=ck=>{if(ck.done) return 'var(--green-mid)';if(ck.date<=todayStr) return 'var(--red-mid)';return 'var(--plum-mid)';};
+
+  const cellHtml=c=>{
+    if(c.empty) return `<div class="cal-day empty"></div>`;
+    const cls=['cal-day'];
+    if(c.isToday) cls.push('today');
+    else if(c.isPast) cls.push('past');
+    let borderStyle='';
+    if(c.checkups.length&&!c.isToday){
+      const hasOverduePending=c.checkups.some(x=>!x.done&&x.date<=todayStr);
+      const hasFuturePending=c.checkups.some(x=>!x.done&&x.date>todayStr);
+      const color=hasOverduePending?'var(--red-mid)':(hasFuturePending?'var(--plum-mid)':'var(--green-mid)');
+      borderStyle=` style="border-color:${color};border-width:1.5px"`;
+    }
+    const titleAttr=c.checkups.length?` title="${c.checkups.map(x=>(x.done?'✓ ':'• ')+x.title.replace(/"/g,'&quot;')).join('\n')}"`:'';
+    const items=c.checkups.slice(0,2).map(x=>{
+      const heb=hebOf(x.title);
+      const decoration=x.done?'opacity:.55;text-decoration:line-through':'';
+      return `<div class="cal-item" style="color:${dotColor(x)};${decoration}">${escapeHtml(heb)}</div>`;
+    }).join('');
+    const more=c.checkups.length>2?`<div class="cal-item" style="color:var(--text-3)">+${c.checkups.length-2}</div>`:'';
+    return `<div class="${cls.join(' ')}"${borderStyle}${titleAttr}>
+      <span class="cal-day-num">${c.day}</span>
+      ${c.checkups.length?`<div class="cal-items">${items}${more}</div>`:''}
+    </div>`;
+  };
+
+  const overduePending=todo.filter(c=>c.date<=todayStr).length;
+  const banner=overduePending?`<div class="hero-cta" style="background:linear-gradient(135deg,var(--orange) 0%,var(--orange-deep) 100%)"><div class="ic-circle">⏰</div><div class="txt"><h3>${t('cal.banner_n',{n:overduePending})}</h3><p>${t('cal.no_pending').slice(0,40)}</p></div></div>`:'';
+
+  const checkupRow=c=>{
+    const isOverdue=!c.done&&c.date<todayStr;
+    const isToday=!c.done&&c.date===todayStr;
+    const dateNote=c.done?fdShort(c.date):isOverdue?`<span style="color:var(--red);font-weight:700">${t('cal.late')}</span> · ${fdShort(c.date)}`:isToday?`<span style="color:var(--orange-deep);font-weight:700">${S.lang==='en'?'Today':'Oggi'}</span>`:fdShort(c.date);
+    const opacity=c.done?'.65':'1';
+    const actionBtn=c.done
+      ?`<button class="btn-undo" onclick="toggleCheckupDone(${c._idx})" title="${t('cal.tip.undo')}">↺</button>`
+      :`<button class="btn-done ${isOverdue?'late':''}" onclick="toggleCheckupDone(${c._idx})">✓ ${t('vax.status.done')}</button>`;
+    return `<div class="list-item" style="opacity:${opacity}">
+      <div class="check ${c.done?'done':isOverdue?'late':''}">${c.done?'✓':isOverdue?'!':'○'}</div>
+      <div class="li-body">
+        <div class="title" style="${c.done?'text-decoration:line-through':''}">${escapeHtml(c.title)}</div>
+        <div class="sub">${dateNote}${c.notes?' · '+escapeHtml(c.notes):''}</div>
+      </div>
+      ${actionBtn}
+      <button class="x" onclick="removeCheckup(${c._idx})" title="${t('cal.tip.remove')}">×</button>
+    </div>`;
+  };
+
+  const addForm=`<div class="add-form">
+    <div class="lbl">${t('cal.add_section')}</div>
+    <div class="row">
+      <input id="chk-title" placeholder="${t('cal.ph.title')}" style="flex:2;min-width:140px">
+      <input id="chk-date" type="date" min="${todayStr}" style="min-width:140px;max-width:170px">
+      <input id="chk-notes" placeholder="${t('cal.ph.notes')}" style="flex:2;min-width:140px">
+      <button onclick="addCheckup()">${t('cal.add_btn')}</button>
+    </div>
+  </div>`;
+
+  return `${banner}
+    <div class="cal-head">
+      <div class="cal-title">${monthName}</div>
+      <div class="cal-nav">
+        <button onclick="navMonth(-1)" title="${t('cal.prev')}">‹</button>
+        <button onclick="navMonth(0)">${t('cal.today')}</button>
+        <button onclick="navMonth(1)" title="${t('cal.next')}">›</button>
+      </div>
+    </div>
+    <div class="cal-grid">
+      ${dows.map(d=>`<div class="cal-dow">${d}</div>`).join('')}
+      ${cells.map(cellHtml).join('')}
+    </div>
+    <div class="sec-label">${todo.length?t('cal.todo_n',{n:todo.length}):t('cal.todo')}</div>
+    ${todo.length?todo.map(checkupRow).join(''):`<div class="empty"><span class="em">✅</span>${t('cal.no_pending')}</div>`}
+    ${done.length?`<div class="sec-label">${t('cal.done')} <span class="count-pill">${done.length}</span></div>`+done.slice(0,8).map(checkupRow).join(''):''}
+    ${done.length>8?`<div style="font-size:11px;color:var(--text-3);padding:4px 0 12px">${t('cal.older_n',{n:done.length-8})}</div>`:''}
+    ${addForm}`;
+}
+function navMonth(dir){
+  if(dir===0){const d=new Date();S.calendarMonth=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+  else{const [y,m]=S.calendarMonth.split('-').map(Number);const nd=new Date(y,m-1+dir,1);S.calendarMonth=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0');}
+  saveState();refreshCheckups();
+}
+function addCheckup(){const title=v('chk-title').trim(),date=v('chk-date'),notes=v('chk-notes').trim();if(!title||!date)return;S.checkups.push({title,date,notes,done:false});saveState();refreshCheckups();updateSidebar();}
+function toggleCheckupDone(idx){if(!S.checkups[idx])return;S.checkups[idx].done=!S.checkups[idx].done;saveState();refreshCheckups();updateSidebar();}
+function removeCheckup(idx){if(!confirm('Eliminare?'))return;S.checkups.splice(idx,1);saveState();refreshCheckups();updateSidebar();}
+function focusAddCheckup(){const e=document.getElementById('chk-title');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+
+/* =================== RENDER: WEIGHTS =================== */
+function renderWeightChart(weights){
+  const W=700,H=210,padL=50,padR=18,padT=20,padB=36;
+  const cw=W-padL-padR,ch=H-padT-padB;
+  const baseY=padT+ch;
+  if(weights.length===0){return `<div class="w-chart-empty">${t('weights.empty')}</div>`;}
+  let minW,maxW;
+  const vals=weights.map(w=>parseFloat(w.weight));
+  if(weights.length===1){minW=vals[0]-1;maxW=vals[0]+1;}
+  else{minW=Math.min(...vals);maxW=Math.max(...vals);const span=maxW-minW;if(span<0.5){minW-=0.5;maxW+=0.5;}else{minW-=span*0.18;maxW+=span*0.18;}}
+  const xStep=weights.length>1?cw/(weights.length-1):0;
+  const pts=weights.map((w,i)=>{
+    const x=weights.length>1?padL+i*xStep:padL+cw/2;
+    const y=padT+ch*(1-(parseFloat(w.weight)-minW)/(maxW-minW));
+    return{x:x.toFixed(1),y:y.toFixed(1),w:w};
+  });
+  const gridY=[0,0.25,0.5,0.75,1].map(f=>{
+    const y=(padT+ch*f).toFixed(1);
+    const v=(maxW-(maxW-minW)*f).toFixed(1);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#EAE2CE" stroke-width="0.7"/><text x="${padL-6}" y="${(parseFloat(y)+3.5).toFixed(1)}" font-size="10" fill="#6B7068" text-anchor="end" font-family="Plus Jakarta Sans,sans-serif">${v} kg</text>`;
+  }).join('');
+  const xLabels=pts.map((p,i)=>{
+    const skip=Math.max(1,Math.ceil(pts.length/6));
+    if(pts.length>1&&i%skip!==0&&i!==pts.length-1) return '';
+    const d=new Date(p.w.date+'T12:00:00');const lbl=d.toLocaleDateString(_loc(),{day:'numeric',month:'short'});
+    return `<text x="${p.x}" y="${H-padB+18}" font-size="10" fill="#6B7068" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif">${lbl}</text>`;
+  }).join('');
+  let area='',line='';
+  if(pts.length>1){
+    const areaPts=pts.map(p=>`${p.x},${p.y}`).join(' ')+` ${pts[pts.length-1].x},${baseY} ${pts[0].x},${baseY}`;
+    area=`<polygon points="${areaPts}" fill="#1F5E54" opacity="0.10"/>`;
+    const polyline=pts.map(p=>`${p.x},${p.y}`).join(' ');
+    line=`<polyline points="${polyline}" fill="none" stroke="#1F5E54" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  const dots=pts.map((p,i)=>{
+    const fmt=fd(p.w.date);const tip=`${fmt}: ${parseFloat(p.w.weight).toFixed(1)} kg`;
+    const isLast=i===pts.length-1;
+    return `<circle cx="${p.x}" cy="${p.y}" r="${isLast?5:4}" fill="${isLast?'#1F5E54':'#fff'}" stroke="#1F5E54" stroke-width="2"><title>${escapeHtml(tip)}</title></circle>`;
+  }).join('');
+  let hint='';
+  if(pts.length===1){hint=`<text x="${(W/2).toFixed(1)}" y="${(H-8).toFixed(1)}" font-size="10" fill="#A6A89E" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-style="italic">${t('weights.need_more')}</text>`;}
+  return `<div class="w-chart"><svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block">${gridY}${area}${line}${dots}${xLabels}${hint}</svg></div>`;
+}
+
+function renderWeights(){
+  const sortedDesc=[...S.weights].sort((a,b)=>b.date.localeCompare(a.date));
+  const sortedAsc=[...S.weights].sort((a,b)=>a.date.localeCompare(b.date));
+  const todayStr=todayISO();
+  const latest=sortedDesc[0],previous=sortedDesc[1],first=sortedAsc[0];
+  const fmtKg=v=>(typeof v==='number'?v:parseFloat(v)).toFixed(1)+' kg';
+  const fmtDiff=(curr,prev)=>{
+    const d=curr-prev;
+    if(Math.abs(d)<0.05) return `<span style="color:var(--text-3)">${t('weights.no_change')}</span>`;
+    const c=d>0?'var(--red-mid)':'var(--green)';
+    return `<span style="color:${c};font-weight:700">${d>0?'+':''}${d.toFixed(1)} kg</span>`;
+  };
+  const stats=latest?`<div class="stats">
+    <div class="stat"><div class="stat-lbl">${t('weights.current')}</div><div class="stat-val">${fmtKg(latest.weight)}</div><div class="stat-sub">${fdShort(latest.date)}</div></div>
+    ${previous?`<div class="stat"><div class="stat-lbl">${t('weights.last_change')}</div><div class="stat-val">${fmtDiff(parseFloat(latest.weight),parseFloat(previous.weight))}</div><div class="stat-sub">${fdShort(previous.date)}</div></div>`:'<div class="stat"><div class="stat-lbl">—</div><div class="stat-val">—</div></div>'}
+    <div class="stat"><div class="stat-lbl">${t('weights.measurements')}</div><div class="stat-val">${S.weights.length}</div></div>
+  </div>`:'';
+
+  const list=sortedDesc.map((w,i)=>{
+    const next=sortedDesc[i+1];
+    let diff='',cls='';
+    if(next){const d=parseFloat(w.weight)-parseFloat(next.weight);if(Math.abs(d)>=0.05){cls=d>0?'up':'down';diff=`${d>0?'+':''}${d.toFixed(1)} kg`;}}
+    const idx=S.weights.indexOf(w);
+    return `<div class="w-row">
+      <div class="w-row-date">${fdShort(w.date)}</div>
+      <div class="w-row-diff ${cls}">${diff||''}</div>
+      <div class="w-row-val">${fmtKg(w.weight)}</div>
+      <button class="x" onclick="removeWeight(${idx})" style="color:var(--text-3);background:none;border:none;font-size:18px;cursor:pointer;padding:0 4px">×</button>
+    </div>`;
+  }).join('');
+
+  const empty=!S.weights.length?`<div class="empty"><span class="em">⚖️</span>${t('weights.empty')}<br>${t('weights.need_more')}</div>`:'';
+  return `${empty}${stats}
+    <div class="sec-label">${t('weights.chart')}</div>${renderWeightChart(sortedAsc)}
+    ${S.weights.length?`<div class="sec-label">${t('weights.history')} <span class="count-pill">${S.weights.length}</span></div>${list}`:''}
+    <div class="add-form">
+      <div class="lbl">${t('weights.add')}</div>
+      <div class="row">
+        <input id="w-date" type="date" value="${todayStr}" max="${todayStr}" style="min-width:140px">
+        <input id="w-kg" type="number" step="0.1" min="0" placeholder="${t('weights.ph_kg')}" style="min-width:120px">
+        <button class="green" onclick="addWeight()">${t('weights.add_btn')}</button>
+      </div>
+    </div>`;
+}
+function addWeight(){const date=v('w-date');const kg=parseFloat(v('w-kg'));if(!date||isNaN(kg)||kg<=0)return;const ex=S.weights.findIndex(w=>w.date===date);if(ex>=0) S.weights[ex]={date,weight:kg};else S.weights.push({date,weight:kg});saveState();refreshHealth();updateSidebar();}
+function removeWeight(idx){if(!S.weights[idx])return;if(!confirm(t('weights.confirm_del')))return;S.weights.splice(idx,1);saveState();refreshHealth();}
+
+/* =================== DOC TOGGLE =================== */
+const _openDocs=new Set();
+const _urlCache=new Map(); // filename -> { url, expires }
+async function signedUrlFor(filename){
+  if(!filename) return null;
+  const now=Date.now();
+  const hit=_urlCache.get(filename);
+  if(hit && hit.expires>now+30000) return hit.url;
+  try{
+    const path=`${TRACKER_ID}/${filename}`;
+    const { data, error } = await sb.storage.from(FILES_BUCKET).createSignedUrl(path, 3600);
+    if(error) throw error;
+    _urlCache.set(filename, { url:data.signedUrl, expires:now+3500*1000 });
+    return data.signedUrl;
+  }catch(e){
+    console.warn('signedUrlFor failed', filename, e);
+    return null;
+  }
+}
+
+async function toggleDoc(key,filename){
+  const isOpen=_openDocs.has(key);
+  const btn=document.querySelector(`[data-doc="${key}"]`);
+  const pane=document.getElementById('doc-pane-'+key);
+  if(!btn||!pane) return;
+  if(isOpen){
+    _openDocs.delete(key);
+    btn.classList.remove('open');
+    pane.classList.remove('open');
+  }else{
+    _openDocs.add(key);
+    btn.classList.add('open');
+    pane.classList.add('open');
+    const ifr=pane.querySelector('iframe');
+    if(ifr && !ifr.src && filename){
+      const url = await signedUrlFor(filename);
+      if(url) ifr.src = url + '#view=FitH';
+    }
+  }
+}
+
+async function openDocExternal(filename){
+  const url = await signedUrlFor(filename);
+  if(url) window.open(url, '_blank', 'noopener');
+}
+
+function docToggle(key,file,label,sub,iconBg,icon){
+  const open=_openDocs.has(key);
+  return `
+    <button class="doc-toggle ${open?'open':''}" data-doc="${key}" onclick="toggleDoc('${key}','${escapeHtml(file)}')">
+      <div class="ic" style="background:${iconBg||'var(--peach)'}">${icon||'📄'}</div>
+      <div class="nm">${escapeHtml(label||file)}<div class="sub">${escapeHtml(sub||'PDF')}</div></div>
+      <span class="ext" onclick="event.stopPropagation();openDocExternal('${escapeHtml(file)}')" title="Open in new tab" style="cursor:pointer">↗</span>
+      <div class="arr">›</div>
+    </button>
+    <div class="doc-pane ${open?'open':''}" id="doc-pane-${key}">
+      <iframe ${open?'':''} title="${escapeHtml(label||file)}"></iframe>
+    </div>
+  `;
+}
+
+/* =================== FILE UPLOAD UI =================== */
+function _pickFile(accept){
+  return new Promise(resolve=>{
+    const input=document.createElement('input');
+    input.type='file';
+    if(accept) input.accept=accept;
+    input.onchange=()=>{ resolve(input.files && input.files[0] || null); };
+    input.click();
+  });
+}
+
+async function uploadDocFor(slot){
+  // slot: 'license' | 'ins-policy' | 'ins-terms'
+  const file = await _pickFile('application/pdf,image/*');
+  if(!file) return;
+  const fname = slot==='license' ? 'license.pdf'
+              : slot==='ins-policy' ? 'insurance-policy.pdf'
+              : 'insurance-terms.pdf';
+  try{
+    showToast(t('upload.uploading')||'Uploading…');
+    await uploadTrackerFile(file, fname);
+    _urlCache.delete(fname);
+    if(slot==='license'){ S.license = S.license||{}; S.license.file = fname; }
+    else if(slot==='ins-policy'){ S.insurance = S.insurance||{}; S.insurance.file = fname; S.insurance.file_label = file.name; }
+    else if(slot==='ins-terms'){ S.insurance = S.insurance||{}; S.insurance.terms_file = fname; S.insurance.terms_label = file.name; }
+    saveState();
+    // Re-render the docs page
+    if(typeof refreshDocs==='function') refreshDocs();
+    else if(typeof gotoPage==='function') gotoPage('docs');
+    showToast(t('upload.done')||'Uploaded');
+  }catch(e){
+    console.error('Upload failed', e);
+    showToast((t('upload.error')||'Upload failed')+': '+(e.message||e));
+  }
+}
+
+async function uploadProfilePhoto(){
+  const file = await _pickFile('image/*');
+  if(!file) return;
+  const ext = (file.name.split('.').pop()||'jpg').toLowerCase();
+  const fname = 'profile.'+(ext==='jpeg'?'jpg':ext);
+  try{
+    showToast(t('upload.uploading')||'Uploading…');
+    await uploadTrackerFile(file, fname);
+    _urlCache.delete(fname);
+    S.profile = S.profile||{};
+    S.profile.photo = fname;
+    saveState();
+    await applyProfilePhoto();
+    showToast(t('upload.done')||'Uploaded');
+  }catch(e){
+    console.error('Photo upload failed', e);
+    showToast((t('upload.error')||'Upload failed')+': '+(e.message||e));
+  }
+}
+
+let _photoUrl = null;
+async function applyProfilePhoto(){
+  const fname = (S.profile && S.profile.photo) || 'charlie.jpg';
+  const url = await signedUrlFor(fname);
+  if(!url) return;
+  _photoUrl = url;
+  document.querySelectorAll('img.hero-img, .avatar img, link[rel="icon"]').forEach(el=>{
+    if(el.tagName==='LINK') el.href = url;
+    else el.src = url;
+  });
+}
+
+/* =================== RENDER: LICENSE =================== */
+function renderLicense(){
+  const L=S.license||{};
+  const days=daysToRenewal();
+  let banner='';
+  if(days!==null){
+    const cls=days<0?'red':(days<30?'red':(days<90?'amber':'green'));
+    const ic=days<0?'⚠️':(days<30?'⚠️':(days<90?'⏰':'✅'));
+    const msg=days<0?t('lic.expired_n',{n:-days}):(days===0?t('lic.expires_today'):t('lic.expires_in',{n:days,date:fd(L.expiry)}));
+    banner=`<div class="banner ${cls}"><div class="ic">${ic}</div><div class="txt">${msg}</div></div>`;
+  }
+  return `${banner}
+    <div class="sec-label">${t('lic.details')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <div class="field"><label>${t('lic.number')}</label><div class="v">${escapeHtml(L.number||'—')}</div></div>
+      <div class="field"><label>${t('lic.valid_until')}</label><div class="v">${L.expiry?fd(L.expiry):'—'}</div></div>
+      <div class="field"><label>${t('lic.issued_to')}</label><div class="v">${escapeHtml(L.issued_to||'—')}</div></div>
+      <div class="field"><label>${t('lic.issuer')}</label><div class="v">${escapeHtml(L.issuer||'—')}</div></div>
+    </div>
+    <div class="sec-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span>${t('lic.document')}</span>
+      <button class="btn-pill" onclick="uploadDocFor('license')" style="font-size:12px;padding:6px 12px">${L.file?(t('doc.replace')||'Replace'):(t('doc.upload')||'+ Upload')}</button>
+    </div>
+    ${L.file?docToggle('license',L.file,L.file,t('lic.pdf_local'),'var(--peach)','📄'):`<div class="empty"><span class="em">📄</span>${t('lic.no_file')}</div>`}`;
+}
+
+/* =================== RENDER: INSURANCE =================== */
+function renderInsurance(){
+  const I=S.insurance||{};
+  const today=todayISO();
+  const years=Array.isArray(I.years)?I.years:[];
+  const filledPremiums=years.filter(y=>parseFloat(y.premium)>0).map(y=>parseFloat(y.premium));
+  const totalPaid=filledPremiums.reduce((s,n)=>s+n,0);
+  const maxPrem=Math.max(...years.map(y=>parseFloat(y.premium)||0),1);
+  const activeIdx=years.findIndex(y=>insuranceYearStatus(y,today)==='active');
+  const activeYear=activeIdx>=0?years[activeIdx]:null;
+  let nextRenewal=null;
+  for(const y of years){if(y.start>today){nextRenewal=y.start;break;}}
+  const renewalDays=daysToInsuranceRenewal();
+
+  const stats=`<div class="stats">
+    <div class="stat"><div class="stat-lbl">${t('ins.year_current')}</div><div class="stat-val">${activeYear?activeYear.label:'—'}</div><div class="stat-sub">${activeYear?'₪'+activeYear.premium:''}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('ins.next_renewal')}</div><div class="stat-val">${nextRenewal?fdShort(nextRenewal):'—'}</div><div class="stat-sub">${renewalDays!==null&&renewalDays>=0?t('ins.in_n_days',{n:renewalDays}):''}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('ins.policy_end')}</div><div class="stat-val">${I.end_date?fdShort(I.end_date):'—'}</div><div class="stat-sub">${t('ins.years_total_n',{n:years.length})}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('ins.total_paid')}</div><div class="stat-val">${totalPaid>0?'₪'+totalPaid.toFixed(0):'—'}</div><div class="stat-sub">${t('ins.years_filled_n',{n:filledPremiums.length,tot:years.length})}</div></div>
+  </div>`;
+
+  const yearCards=years.map((y,i)=>{
+    let status=insuranceYearStatus(y,today);
+    if(i===years.length-1&&y.end>today) status='final';
+    const statusLabelMap={active:t('ins.year.in_progress'),paid:t('ins.year.paid'),upcoming:t('ins.year.upcoming'),final:t('ins.year.final')};
+    const chipCls={active:'teal',paid:'gray',upcoming:'plum',final:'amber'}[status];
+    let increase='';
+    if(i>0){
+      const prev=parseFloat(years[i-1].premium);const curr=parseFloat(y.premium);
+      if(prev>0&&curr>0){
+        const diff=curr-prev;const pct=((diff/prev)*100).toFixed(1);
+        const color=diff>0?'var(--red-mid)':(diff<0?'var(--green)':'var(--text-2)');
+        increase=`<div class="vs">${t('ins.year.vs_prev')} <span style="color:${color};font-weight:700">${diff>=0?'+':''}₪${diff.toFixed(2)} (${diff>=0?'+':''}${pct}%)</span></div>`;
+      }
+    }
+    return `<div class="year-row ${status}">
+      <div class="h"><div class="lbl">${escapeHtml(y.label)}</div><span class="chip ${chipCls}"><span class="chip-dot"></span>${statusLabelMap[status]}</span></div>
+      <div class="dates">${fdShort(y.start)} → ${fdShort(y.end)}</div>
+      <div class="premium">${y.premium?'₪'+y.premium:'—'}</div>
+      ${y.notes?`<div class="notes">${escapeHtml(y.notes)}</div>`:''}
+      ${increase}
+    </div>`;
+  }).join('');
+
+  const trend=filledPremiums.length>1?`<div class="sec-label">${t('ins.trend')}</div><div class="trend">${years.map(y=>{
+    const v=parseFloat(y.premium)||0;
+    const isActive=insuranceYearStatus(y,today)==='active';
+    const w=v>0?Math.round(v/maxPrem*100):0;
+    return `<div class="trend-row"><div class="lb">${escapeHtml(y.label)}</div><div class="bb">${v>0?`<div class="bf ${isActive?'active':''}" style="width:${w}%"></div>`:''}</div><div class="vl">${v>0?'₪'+v.toFixed(0):'—'}</div></div>`;
+  }).join('')}</div>`:'';
+
+  const clauses=Array.isArray(I.clauses)?I.clauses:[];
+  const clausesHtml=`<div class="sec-label">${t('ins.clauses')} <span class="count-pill">${clauses.length}</span></div>
+    <div class="clauses">
+      ${clauses.length?clauses.map((c,i)=>`<div class="clause"><span class="bullet">•</span><span class="txt">${escapeHtml(c)}</span><button class="x" onclick="removeClause(${i})">×</button></div>`).join(''):`<div style="color:var(--text-3);font-size:12px;font-style:italic;padding:8px 0">${t('ins.no_clauses')}</div>`}
+    </div>
+    <div class="add-form" style="margin-top:8px">
+      <div class="row">
+        <input id="i-clause-input" placeholder="${t('ins.clause_ph')}" onkeydown="if(event.key==='Enter')addClause()">
+        <button onclick="addClause()">${t('ins.add_clause')}</button>
+      </div>
+    </div>`;
+
+  const docs=`<div class="sec-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span>${t('ins.document')}</span>
+      <span style="display:flex;gap:6px">
+        <button class="btn-pill" onclick="uploadDocFor('ins-policy')" style="font-size:12px;padding:6px 12px">${I.file?(t('doc.replace')||'Replace'):(t('doc.upload')||'+ Policy')}</button>
+        <button class="btn-pill" onclick="uploadDocFor('ins-terms')" style="font-size:12px;padding:6px 12px">${I.terms_file?(t('doc.replace_terms')||'Replace terms'):(t('doc.upload_terms')||'+ Terms')}</button>
+      </span>
+    </div>
+    ${I.file?docToggle('ins-policy',I.file,I.file_label||I.file,I.file,'var(--teal-bg)','🛡️'):''}
+    ${I.terms_file?docToggle('ins-terms',I.terms_file,I.terms_label||I.terms_file,I.terms_file,'var(--peach)','📋'):''}`;
+
+  const policyData=`<div class="sec-label">${t('ins.policy_data')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <div class="field"><label>${t('ins.lbl.company')}</label><div class="v">${escapeHtml(I.company||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.policy')}</label><div class="v">${escapeHtml(I.policy_number||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.purchase')}</label><div class="v">${I.purchase_date?fd(I.purchase_date):'—'}</div></div>
+      <div class="field"><label>${t('ins.lbl.start')}</label><div class="v">${I.start_date?fd(I.start_date):'—'}</div></div>
+      <div class="field"><label>${t('ins.lbl.end')}</label><div class="v">${I.end_date?fd(I.end_date):'—'}</div></div>
+      <div class="field"><label>${t('ins.lbl.cap')}</label><div class="v">₪${I.annual_cap||'—'}</div></div>
+    </div>`;
+
+  const amounts=`<div class="sec-label">${t('ins.amounts')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <div class="field"><label>${t('ins.lbl.prethr')}</label><div class="v">₪${I.pre_approval_threshold||'—'}</div></div>
+      <div class="field"><label>${t('ins.lbl.deduct')}</label><div class="v">${escapeHtml(I.deductible||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.bday')}</label><div class="v">₪${I.boarding_per_day||'—'}</div></div>
+      <div class="field"><label>${t('ins.lbl.bcap')}</label><div class="v">₪${I.boarding_yearly_cap||'—'}</div></div>
+    </div>`;
+
+  const contacts=`<div class="sec-label">${t('ins.contacts')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <div class="field"><label>${t('ins.lbl.email_help')}</label><div class="v">${escapeHtml(I.contact_email||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.phone_help')}</label><div class="v">${escapeHtml(I.contact_phone||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.fax')}</label><div class="v">${escapeHtml(I.contact_fax||'—')}</div></div>
+      <div class="field"><label>${t('ins.lbl.email_chayuta')}</label><div class="v">${escapeHtml(I.agent_email||'—')}</div></div>
+    </div>`;
+
+  return stats + policyData + amounts + contacts +
+    `<div class="sec-label">${t('ins.chronology')}</div>` + yearCards +
+    trend + clausesHtml + docs;
+}
+function addClause(){const el=document.getElementById('i-clause-input');if(!el)return;const val=el.value.trim();if(!val)return;if(!Array.isArray(S.insurance.clauses)) S.insurance.clauses=[];S.insurance.clauses.push(val);saveState();refreshDocs();}
+function removeClause(idx){if(!Array.isArray(S.insurance.clauses))return;S.insurance.clauses.splice(idx,1);saveState();refreshDocs();}
+
+/* =================== RENDER: WALLET =================== */
+let editingExpIdx=null;
+function renderWallet(){
+  const now=new Date();const yr=now.getFullYear();
+  const ws=new Date(now);ws.setDate(now.getDate()-now.getDay());
+  const yE=S.expenses.filter(e=>new Date(e.date).getFullYear()===yr);
+  const wE=S.expenses.filter(e=>new Date(e.date)>=ws);
+  const yT=yE.reduce((s,e)=>s+e.amount,0);
+  const wT=wE.reduce((s,e)=>s+e.amount,0);
+  const aT=S.expenses.reduce((s,e)=>s+e.amount,0);
+  const ks=Object.keys(cats);
+  const ct={};ks.forEach(c=>{ct[c]=S.expenses.filter(e=>e.cat===c).reduce((s,e)=>s+e.amount,0);});
+  const mx=Math.max(...Object.values(ct),1);
+  const fil=S.filter==='all'?S.expenses:S.expenses.filter(e=>e.cat===S.filter);
+  const sorted=[...fil].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const expWithIdx=sorted.map(e=>({...e,_idx:S.expenses.indexOf(e)}));
+
+  const heroCta=`<div class="hero-cta"><div class="ic-circle">💰</div><div class="txt"><h3>₪${aT.toFixed(0)} ${t('wal.all_time').toLowerCase()}</h3><p>${t('wal.tx_n',{n:S.expenses.length})}</p></div><button class="btn" onclick="exportData()">JSON</button></div>`;
+
+  const stats=`<div class="stats">
+    <div class="stat"><div class="stat-lbl">${t('wal.this_week')}</div><div class="stat-val">₪${wT.toFixed(0)}</div><div class="stat-sub">${t('wal.tx_n',{n:wE.length})}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('wal.this_year')}</div><div class="stat-val">₪${yT.toFixed(0)}</div><div class="stat-sub">${t('wal.tx_n',{n:yE.length})}</div></div>
+    <div class="stat"><div class="stat-lbl">${t('wal.all_time')}</div><div class="stat-val">₪${aT.toFixed(0)}</div><div class="stat-sub">${t('wal.tx_n',{n:S.expenses.length})}</div></div>
+  </div>`;
+
+  const byCat=`<div class="sec-label">${t('wal.by_cat')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      ${ks.map(c=>`<div class="cat-row"><div class="h"><div class="nm"><div class="dot" style="background:${cats[c].color}"></div>${catLabel(c)}</div><div class="amt">₪${ct[c].toFixed(0)}</div></div><div class="bar-bg"><div class="bar" style="width:${Math.round(ct[c]/mx*100)}%;background:${cats[c].color}"></div></div></div>`).join('')}
+    </div>`;
+
+  const filterRow=`<div class="filter-row">
+    <button class="fbtn ${S.filter==='all'?'active':''}" onclick="sf('all')">${t('wal.all')}</button>
+    ${ks.map(c=>`<button class="fbtn ${S.filter===c?'active':''}" onclick="sf('${c}')">${catLabel(c)}</button>`).join('')}
+  </div>`;
+
+  const renderRow=e=>{
+    const idx=e._idx;
+    if(editingExpIdx===idx){
+      return `<div class="exp-edit">
+        <input id="exp-edit-name" value="${escapeHtml(e.name)}" placeholder="${t('wal.ph.desc')}">
+        <select id="exp-edit-cat">${ks.map(c=>`<option value="${c}" ${e.cat===c?'selected':''}>${catLabel(c)}</option>`).join('')}</select>
+        <input id="exp-edit-date" type="date" value="${e.date}">
+        <input id="exp-edit-amount" type="number" step="0.01" value="${e.amount||''}" placeholder="₪">
+        <div class="btns"><button class="save" onclick="saveExpEdit(${idx})">${t('wal.save')}</button><button class="cancel" onclick="cancelExpEdit()">${t('wal.cancel')}</button></div>
+      </div>`;
+    }
+    const amtHtml=e.amount>0?`<div class="amt">₪${e.amount}</div>`:`<div class="amt tbd">${t('wal.tbd')}</div>`;
+    return `<div class="exp-item">
+      <div class="ic" style="background:${cats[e.cat]?.bg||'#ECE5D2'}">${cats[e.cat]?.icon||'📋'}</div>
+      <div class="nm">${escapeHtml(e.name)}<div class="dt">${fdShort(e.date)}</div></div>
+      ${amtHtml}
+      <div class="btns">
+        <button class="btn-x" onclick="startEditExp(${idx})" title="${t('wal.tip.edit')}">✎</button>
+        <button class="btn-x del" onclick="delExp(${idx})" title="${t('wal.tip.delete')}">×</button>
+      </div>
+    </div>`;
+  };
+
+  const txList=`<div class="sec-label">${t('wal.tx')} <span class="count-pill">${S.expenses.length}</span></div>${filterRow}${expWithIdx.map(renderRow).join('')}`;
+
+  const addForm=`<div class="add-form">
+    <div class="lbl">${t('wal.add_section')}</div>
+    <div class="row">
+      <input id="exp-name" placeholder="${t('wal.ph.desc')}" style="flex:2;min-width:140px">
+      <select id="exp-cat" style="min-width:130px">${ks.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join('')}</select>
+      <input id="exp-date" type="date" style="min-width:140px">
+      <input id="exp-amount" type="number" step="0.01" placeholder="${t('wal.ph.amount')}" style="min-width:110px">
+      <button onclick="addExp()">${t('wal.add_btn')}</button>
+    </div>
+  </div>`;
+
+  return heroCta + stats + byCat + txList + addForm;
+}
+function sf(f){S.filter=f;refreshWallet();}
+function addExp(){const name=v('exp-name').trim(),cat=v('exp-cat'),date=v('exp-date'),amount=parseFloat(v('exp-amount'));if(!name||!date||isNaN(amount))return;S.expenses.push({name,cat,date,amount});saveState();refreshWallet();}
+function startEditExp(idx){editingExpIdx=idx;refreshWallet();}
+function cancelExpEdit(){editingExpIdx=null;refreshWallet();}
+function saveExpEdit(idx){const e=S.expenses[idx];if(!e)return;const name=(v('exp-edit-name')||'').trim();const cat=v('exp-edit-cat');const date=v('exp-edit-date');const amount=parseFloat(v('exp-edit-amount'));if(!name||!date)return;e.name=name;e.cat=cat;e.date=date;e.amount=isNaN(amount)?0:amount;editingExpIdx=null;saveState();refreshWallet();}
+function delExp(idx){if(!S.expenses[idx])return;if(!confirm(t('wal.confirm_del')))return;S.expenses.splice(idx,1);if(editingExpIdx===idx) editingExpIdx=null;saveState();refreshWallet();}
+function focusAddExp(){const e=document.getElementById('exp-name');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+
+/* =================== ICS EXPORT =================== */
+function _icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function _icsYmd(d){return d.replace(/-/g,'');}
+function _icsNextDay(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+1);return x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0');}
+function _icsStamp(){const x=new Date();const p=n=>String(n).padStart(2,'0');return x.getUTCFullYear()+p(x.getUTCMonth()+1)+p(x.getUTCDate())+'T'+p(x.getUTCHours())+p(x.getUTCMinutes())+p(x.getUTCSeconds())+'Z';}
+function buildICSEvents(){
+  const today=todayISO();const events=[];
+  if(S.license&&S.license.expiry&&S.license.expiry>=today) events.push({uid:'lic-renewal-'+S.license.expiry,date:S.license.expiry,summary:t('ics.license_renewal'),description:'License # '+(S.license.number||'')});
+  if(S.insurance&&Array.isArray(S.insurance.years)){
+    S.insurance.years.forEach(y=>{if(y.start>today) events.push({uid:'ins-r-'+y.start,date:y.start,summary:t('ics.insurance_renewal')+' — '+y.label,description:y.premium?'Premio: ₪'+y.premium:''});});
+    const last=S.insurance.years[S.insurance.years.length-1];
+    if(last&&last.end&&last.end>=today) events.push({uid:'ins-end-'+last.end,date:last.end,summary:t('ics.insurance_end'),description:'Polizza n. '+(S.insurance.policy_number||'')});
+  }
+  S.vaccines.filter(v=>v&&v.date&&v.type!=='done').forEach(v=>{events.push({uid:'vax-'+v.date+'-'+(v.name||'').replace(/\s+/g,'').slice(0,15),date:v.date,summary:t('ics.vaccine')+': '+(v.name||''),description:''});});
+  S.checkups.filter(c=>c&&c.date&&!c.done).forEach(c=>{events.push({uid:'chk-'+c.date+'-'+(c.title||'').replace(/\s+/g,'').slice(0,15),date:c.date,summary:t('ics.checkup')+' — '+(c.title||''),description:c.notes||''});});
+  return events.sort((a,b)=>a.date.localeCompare(b.date));
+}
+function exportICS(){
+  const events=buildICSEvents();
+  if(!events.length){alert(t('ics.empty'));return;}
+  const stamp=_icsStamp();
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Charlies Tracker//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  events.forEach(e=>{
+    lines.push('BEGIN:VEVENT','UID:'+e.uid+'@charlies-tracker','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+_icsYmd(e.date),'DTEND;VALUE=DATE:'+_icsNextDay(e.date),'SUMMARY:'+_icsEsc(e.summary));
+    if(e.description) lines.push('DESCRIPTION:'+_icsEsc(e.description));
+    lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+_icsEsc(e.summary),'TRIGGER:-P3D','END:VALARM','END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  const ics=lines.join('\r\n');const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='charlie_calendar.ics';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast('✓ Calendar exported');
+}
+
+/* =================== JSON BACKUP =================== */
+async function _fetchAsDataURL(path){const resp=await fetch(path);if(!resp.ok) throw new Error('HTTP '+resp.status);const blob=await resp.blob();return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob);});}
+async function exportData(){
+  showToast(t('export.preparing'));
+  const fileNames=[];
+  if(S.license&&S.license.file) fileNames.push(S.license.file);
+  if(S.insurance){if(S.insurance.file) fileNames.push(S.insurance.file);if(S.insurance.terms_file) fileNames.push(S.insurance.terms_file);}
+  fileNames.push('charlie.jpg');
+  const files={};const failed=[];
+  for(const f of fileNames){try{files[f]=await _fetchAsDataURL(f);}catch(e){failed.push(f);}}
+  const data={app:"Charlie's Tracker",version:2,exported_at:new Date().toISOString(),state:S,files:files};
+  const json=JSON.stringify(data);const blob=new Blob([json],{type:'application/json;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  const dogName=(S.profile.name||'Charlie').replace(/[^A-Za-z0-9]/g,'_');
+  a.href=url;a.download=dogName+'_backup_'+todayISO()+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  const ok=Object.keys(files).length;
+  let msg=failed.length===0&&ok>0?t('export.complete_n',{n:ok}):(ok>0?t('export.partial_n',{ok:ok,fail:failed.length}):t('export.state_only'));
+  setTimeout(()=>showToast(msg),200);
+}
+
+/* =================== PAGE NAVIGATION =================== */
+let _currentPage='profile';
+let _currentSubHealth='vaccines';
+let _currentSubDocs='license';
+
+function gotoPage(name){
+  _currentPage=name;
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));
+  document.querySelectorAll('.side-item').forEach(s=>s.classList.toggle('active',s.dataset.page===name));
+  if(name==='profile') refreshProfile();
+  else if(name==='health') refreshHealth();
+  else if(name==='checkups') refreshCheckups();
+  else if(name==='docs') refreshDocs();
+  else if(name==='wallet') refreshWallet();
+  const body=document.querySelector('#page-'+name+' .body, #body-'+name);
+  if(body) body.scrollTop=0;
+}
+
+function refreshHealth(){
+  const name=S.profile.name||'Charlie';
+  const todayStr=todayISO();
+  const overdueVax=S.vaccines.filter(v=>v.type!=='done'&&v.date<todayStr).length;
+  const upcomingVax=S.vaccines.filter(v=>v.type!=='done'&&v.date>=todayStr).length;
+  let badge,badgeCls;
+  if(overdueVax){badge=t('badge.overdue_n',{n:overdueVax});badgeCls='badge-red';}
+  else if(upcomingVax){badge=t('badge.todo_n',{n:upcomingVax});badgeCls='badge-orange';}
+  else{badge=t('badge.all_clear');badgeCls='badge-green';}
+  document.getElementById('head-health').innerHTML=`<div><h2>${t('main.health.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.health.vax_sub')}</div></div><span class="head-badge ${badgeCls}">${badge}</span>`;
+  document.getElementById('ct-vaccines').textContent=S.vaccines.length;
+  document.getElementById('sub-vaccines').innerHTML=renderVaccines();
+  document.getElementById('sub-weights').innerHTML=renderWeights();
+}
+
+function refreshCheckups(){
+  const name=S.profile.name||'Charlie';
+  const todayStr=todayISO();
+  const todoChk=S.checkups.filter(c=>!c.done).length;
+  const overdueChk=S.checkups.filter(c=>!c.done&&c.date<=todayStr).length;
+  let badge,badgeCls;
+  if(overdueChk){badge=t('badge.overdue_n',{n:overdueChk});badgeCls='badge-red';}
+  else if(todoChk){badge=t('badge.todo_n',{n:todoChk});badgeCls='badge-orange';}
+  else{badge=t('badge.all_done');badgeCls='badge-green';}
+  document.getElementById('head-checkups').innerHTML=`<div><h2>${t('main.checkups.title')}</h2><div class="sub">${t('main.checkups.sub')}</div></div><span class="head-badge ${badgeCls}">${badge}</span>`;
+  document.getElementById('body-checkups').innerHTML=renderCheckups();
+}
+
+function refreshDocs(){
+  const days=daysToRenewal();
+  let badge,badgeCls;
+  if(days===null){badge=t('badge.no_license');badgeCls='badge-gray';}
+  else if(days<0){badge=t('badge.expired');badgeCls='badge-red';}
+  else if(days<30){badge=t('badge.days_left',{n:days});badgeCls='badge-red';}
+  else if(days<90){badge=t('badge.days_left',{n:days});badgeCls='badge-amber';}
+  else{badge=t('badge.valid');badgeCls='badge-green';}
+  document.getElementById('head-docs').innerHTML=`<div><h2>${t('main.docs.title')}</h2><div class="sub">${t('main.docs.sub')}</div></div><span class="head-badge ${badgeCls}">${badge}</span>`;
+  document.getElementById('sub-license').innerHTML=renderLicense();
+  document.getElementById('sub-insurance').innerHTML=renderInsurance();
+}
+
+function refreshWallet(){
+  const name=S.profile.name||'Charlie';
+  const total=S.expenses.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('head-wallet').innerHTML=`<div><h2>${t('main.wallet.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.wallet.sub',{name:escapeHtml(name)})}</div></div><span class="head-badge badge-orange">${t('badge.total_n',{n:total.toFixed(0)})}</span>`;
+  document.getElementById('body-wallet').innerHTML=renderWallet();
+}
+
+function refreshAll(){refreshProfile();refreshHealth();refreshCheckups();refreshDocs();refreshWallet();updateSidebar();}
+
+function updateSidebar(){
+  const todayStr=todayISO();
+  const todoChk=S.checkups.filter(c=>!c.done).length;
+  const overdueVax=S.vaccines.filter(v=>v.type!=='done'&&v.date<todayStr).length;
+  document.getElementById('side-count-health').textContent=overdueVax||S.vaccines.filter(v=>v.type!=='done').length;
+  document.getElementById('side-count-checkups').textContent=todoChk;
+  document.getElementById('chip-lbl').textContent=S.profile.chip?'Chip ···'+S.profile.chip.slice(-4):'No chip';
+}
+
+function healthFab(){
+  if(_currentSubHealth==='vaccines'){const e=document.getElementById('vax-name');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+  else if(_currentSubHealth==='weights'){const e=document.getElementById('w-kg');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+}
+
+/* =================== EVENT WIRING =================== */
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>gotoPage(btn.dataset.page)));
+document.querySelectorAll('.side-item').forEach(btn=>btn.addEventListener('click',()=>gotoPage(btn.dataset.page)));
+document.querySelectorAll('.subtabs').forEach(group=>{
+  group.addEventListener('click',e=>{
+    const btn=e.target.closest('.subtab');
+    if(!btn) return;
+    const sub=btn.dataset.sub;
+    const page=group.closest('.page');
+    page.querySelectorAll('.subtab').forEach(t=>t.classList.toggle('active',t===btn));
+    page.querySelectorAll('.subpage').forEach(p=>p.classList.toggle('active',p.id==='sub-'+sub));
+    if(page.id==='page-health') _currentSubHealth=sub;
+    if(page.id==='page-docs') _currentSubDocs=sub;
+    const body=page.querySelector('.body');if(body) body.scrollTop=0;
+  });
+});
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+const langToggle=document.getElementById('lang-toggle');
+if(langToggle) langToggle.addEventListener('click',()=>setLang(S.lang==='it'?'en':'it'));
+
+/* =================== INIT =================== */
+(async function boot(){
+  if(!TRACKER_ID){
+    _showFatalError(
+      "Missing tracker id",
+      "This URL is missing the <code>?id=...</code> parameter. Append your secret tracker token to the URL to access your data."
+    );
+    return;
+  }
+  try{
+    const loaded = await loadStateFromSupabase();
+    if(loaded && typeof loaded==='object') Object.assign(S, loaded);
+  }catch(e){
+    console.error(e);
+    _showFatalError("Can't load your tracker", e.message + " — check that the URL <code>?id=</code> token is correct and that you have an internet connection.");
+    return;
+  }
+  runMigrations();
+  applyStaticTexts(S.lang||'it');
+  updateSidebar();
+  gotoPage('profile');
+  applyProfilePhoto();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Personal documents — now stored in Supabase Storage, not the git repo.
+*.pdf
+charlie.jpg
+charlies_tracker_v1_logic.html
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Local tooling artifacts
+.claude/
+supabase/seed.sql
+
+# Node (in case someone adds a build step later)
+node_modules/
+.env
+.env.local
