@@ -1028,8 +1028,8 @@ function renderProfile(){
 
     <div class="sec-label">${t('profile.export')}</div>
     <div class="field-grid-2" style="margin-bottom:8px">
-      <a class="doc-row" href="Charlie_Documenti.pdf" target="_blank"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
-      <a class="doc-row" href="Charlie_Storico.pdf" target="_blank"><div class="ic" style="background:var(--plum-bg)">📊</div><div class="nm">${t('profile.export.history')}<div class="sub">${t('profile.export.history.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Documenti.pdf')"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Storico.pdf')"><div class="ic" style="background:var(--plum-bg)">📊</div><div class="nm">${t('profile.export.history')}<div class="sub">${t('profile.export.history.sub')}</div></div><div class="arr">›</div></a>
       <a class="doc-row" href="#" onclick="event.preventDefault();exportData()"><div class="ic" style="background:var(--green-bg)">💾</div><div class="nm">${t('profile.export.backup')}<div class="sub">${t('profile.export.backup.sub')}</div></div><div class="arr">›</div></a>
     </div>
   `;
