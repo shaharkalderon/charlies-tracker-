@@ -217,6 +217,21 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream
 .doc-row .nm .sub{font-size:11px;color:var(--text-2);margin-top:2px;font-weight:400}
 .doc-row .arr{color:var(--text-3);font-size:18px;font-weight:300}
 
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.gallery-tile{position:relative;aspect-ratio:1/1;border-radius:14px;overflow:hidden;background:var(--peach);cursor:pointer;box-shadow:0 1px 3px rgba(40,40,30,.06)}
+.gallery-tile img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s}
+.gallery-tile:hover img{transform:scale(1.04)}
+.gallery-tile .del{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;opacity:0;transition:opacity .15s;padding:0}
+.gallery-tile:hover .del,.gallery-tile:focus-within .del{opacity:1}
+.gallery-tile.add{display:flex;align-items:center;justify-content:center;background:var(--card);border:2px dashed var(--line);color:var(--text-3);font-size:28px;font-weight:300}
+.gallery-tile.add:hover{background:var(--peach);color:var(--text-2);border-style:solid}
+.gallery-empty{padding:18px;text-align:center;color:var(--text-3);font-size:13px;font-style:italic}
+.gallery-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px}
+.gallery-lightbox img{max-width:100%;max-height:100%;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.gallery-lightbox .close{position:absolute;top:14px;right:18px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.15);color:#fff;border:none;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center}
+@media(min-width:720px){ .gallery-grid{grid-template-columns:repeat(4,1fr)} }
+@media(min-width:1100px){ .gallery-grid{grid-template-columns:repeat(6,1fr)} }
+
 .banner{background:var(--teal-bg);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:11px}
 .banner.green{background:var(--green-bg)}
 .banner.amber{background:var(--amber-bg)}
@@ -640,6 +655,7 @@ it: {
   'export.preparing':'Preparazione backup…','export.complete_n':'✓ Backup completo · {n} file inclusi','export.partial_n':'Backup parziale · {ok} file, {fail} bloccati','export.state_only':'Backup solo dati','toast.saved':'Salvato','toast.save_error':'Errore di salvataggio',
   'doc.upload':'+ Carica','doc.replace':'Sostituisci','doc.upload_terms':'+ Condizioni','doc.replace_terms':'Sostituisci condizioni',
   'upload.uploading':'Caricamento…','upload.done':'File caricato','upload.error':'Caricamento fallito',
+  'profile.gallery':'Galleria','gallery.add':'+ Aggiungi foto','gallery.empty':'Nessuna foto ancora — tocca qui per aggiungerne.','gallery.confirm_del':'Eliminare questa foto?','gallery.uploading_n':'Caricamento {n} foto…',
   'btn.add':'Aggiungi'
 },
 en: {
@@ -676,6 +692,7 @@ en: {
   'export.preparing':'Preparing backup…','export.complete_n':'✓ Complete backup · {n} files included','export.partial_n':'Partial backup · {ok} files, {fail} blocked','export.state_only':'Data-only backup','toast.saved':'Autosaved','toast.save_error':'Save failed',
   'doc.upload':'+ Upload','doc.replace':'Replace','doc.upload_terms':'+ Terms','doc.replace_terms':'Replace terms',
   'upload.uploading':'Uploading…','upload.done':'Uploaded','upload.error':'Upload failed',
+  'profile.gallery':'Gallery','gallery.add':'+ Add photos','gallery.empty':'No photos yet — tap here to add some.','gallery.confirm_del':'Delete this photo?','gallery.uploading_n':'Uploading {n} photos…',
   'btn.add':'Add'
 }
 };
@@ -802,6 +819,7 @@ const S=loadState();
 function runMigrations(){
   if(!S.lang||(S.lang!=='it'&&S.lang!=='en')) S.lang='it';
   if(!Array.isArray(S.weights)) S.weights=[];
+  if(!Array.isArray(S.gallery)) S.gallery=[];
   (function backfillProfile(){
     if(!S.profile||typeof S.profile!=='object'){S.profile=JSON.parse(JSON.stringify(DEFAULTS.profile));return;}
     let changed=false;
@@ -921,6 +939,102 @@ function setLang(lang){
 let _editProfile=false;
 function toggleProfileEdit(){_editProfile=!_editProfile;refreshProfile();}
 
+/* =================== GALLERY =================== */
+function renderGallerySection(){
+  const items = Array.isArray(S.gallery) ? S.gallery : [];
+  const tiles = items.map((g,i)=>`
+    <div class="gallery-tile" data-file="${escapeHtml(g.file)}" onclick="openGalleryPhoto(${i})">
+      <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+      <button class="del" onclick="event.stopPropagation();removeGalleryPhoto(${i})" title="Delete">✕</button>
+    </div>`).join('');
+  const addTile = `<div class="gallery-tile add" onclick="uploadGalleryPhotos()" title="${t('gallery.add')}">+</div>`;
+  return `
+    <div class="sec-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+      <span>${t('profile.gallery')}</span>
+      <button class="btn-pill" onclick="uploadGalleryPhotos()" style="font-size:12px;padding:6px 12px">${t('gallery.add')}</button>
+    </div>
+    ${items.length===0
+      ? `<div class="gallery-empty" onclick="uploadGalleryPhotos()" style="cursor:pointer">${t('gallery.empty')}</div>`
+      : `<div class="gallery-grid">${tiles}${addTile}</div>`}
+  `;
+}
+
+async function _hydrateGalleryThumbs(){
+  const tiles = document.querySelectorAll('.gallery-tile[data-file]');
+  for(const tile of tiles){
+    const file = tile.getAttribute('data-file');
+    if(!file) continue;
+    const url = await signedUrlFor(file);
+    if(!url) continue;
+    const img = tile.querySelector('img');
+    if(img) img.src = url;
+  }
+}
+
+async function uploadGalleryPhotos(){
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='image/*';
+  input.multiple=true;
+  input.onchange=async ()=>{
+    const files = Array.from(input.files||[]);
+    if(!files.length) return;
+    showToast(t('gallery.uploading_n',{n:files.length}));
+    if(!Array.isArray(S.gallery)) S.gallery=[];
+    let ok=0;
+    for(const file of files){
+      try{
+        const ext=(file.name.split('.').pop()||'jpg').toLowerCase();
+        const safeExt=ext.length<=5?ext:'jpg';
+        const rand=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+        const sub=`gallery/${rand}.${safeExt==='jpeg'?'jpg':safeExt}`;
+        await uploadTrackerFile(file, sub);
+        S.gallery.push({file:sub, uploaded_at:new Date().toISOString()});
+        ok++;
+      }catch(e){
+        console.error('Gallery upload failed for', file.name, e);
+      }
+    }
+    saveState();
+    refreshProfile();
+    showToast(ok===files.length?(t('upload.done')+' ('+ok+')'):(t('upload.error')+' · '+ok+'/'+files.length));
+  };
+  input.click();
+}
+
+async function removeGalleryPhoto(idx){
+  if(!Array.isArray(S.gallery) || !S.gallery[idx]) return;
+  if(!confirm(t('gallery.confirm_del'))) return;
+  const item = S.gallery[idx];
+  try{
+    if(item.file) await sb.storage.from(FILES_BUCKET).remove([`${TRACKER_ID}/${item.file}`]);
+  }catch(e){
+    console.warn('Storage remove failed (continuing)', e);
+  }
+  S.gallery.splice(idx,1);
+  saveState();
+  refreshProfile();
+}
+
+function openGalleryPhoto(idx){
+  if(!Array.isArray(S.gallery) || !S.gallery[idx]) return;
+  const item = S.gallery[idx];
+  const tile = document.querySelector(`.gallery-tile[data-file="${item.file}"] img`);
+  const url = tile && tile.src && !tile.src.startsWith('data:') ? tile.src : null;
+  const box = document.createElement('div');
+  box.className='gallery-lightbox';
+  box.innerHTML = `<button class="close" title="Close">✕</button><img alt="">`;
+  document.body.appendChild(box);
+  const close=()=>{ try{ document.body.removeChild(box); }catch(_){} document.removeEventListener('keydown', onKey); };
+  const onKey=e=>{ if(e.key==='Escape') close(); };
+  box.addEventListener('click', e=>{ if(e.target===box || e.target.classList.contains('close')) close(); });
+  document.addEventListener('keydown', onKey);
+  (async()=>{
+    const u = url || await signedUrlFor(item.file);
+    if(u) box.querySelector('img').src = u;
+  })();
+}
+
 function renderProfile(){
   const p=S.profile;
   const editing=_editProfile;
@@ -1026,6 +1140,8 @@ function renderProfile(){
       ${tagArea(p.food_dislikes,'dislike')}
     </div>
 
+    ${renderGallerySection()}
+
     <div class="sec-label">${t('profile.export')}</div>
     <div class="field-grid-2" style="margin-bottom:8px">
       <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Documenti.pdf')"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
@@ -1048,6 +1164,7 @@ function refreshProfile(){
   document.getElementById('head-profile').innerHTML=`<div><h2>${t('main.profile.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.profile.sub')}</div></div><span class="head-badge badge-teal">${t('badge.personal')}</span>`;
   document.getElementById('body-profile').innerHTML=renderProfile();
   bindProfileListeners();
+  _hydrateGalleryThumbs();
 }
 
 function addTag(type){
