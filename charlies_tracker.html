@@ -437,9 +437,17 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream
 
     <nav class="side-nav">
       <div class="side-section" data-i18n="side.section.overview">Panoramica</div>
-      <button class="side-item active" data-page="profile">
-        <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span>
+      <button class="side-item active" data-page="home">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></span>
+        <span data-i18n="nav.home">Home</span>
+      </button>
+      <button class="side-item" data-page="profile">
+        <span class="ico" style="font-size:18px;display:flex;align-items:center;justify-content:center">🐶</span>
         <span data-i18n="nav.profile">Profilo</span>
+      </button>
+      <button class="side-item" data-page="gallery">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></span>
+        <span data-i18n="nav.gallery">Galleria</span>
       </button>
 
       <div class="side-section" data-i18n="side.section.health">Salute</div>
@@ -500,9 +508,20 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream
       </div>
     </header>
 
-    <section class="page active" id="page-profile">
+    <section class="page active" id="page-home">
+      <div class="section-head" id="head-home"></div>
+      <div class="body" id="body-home"></div>
+    </section>
+
+    <section class="page" id="page-profile">
       <div class="section-head" id="head-profile"></div>
       <div class="body" id="body-profile"></div>
+    </section>
+
+    <section class="page" id="page-gallery">
+      <div class="section-head" id="head-gallery"></div>
+      <div class="body" id="body-gallery"></div>
+      <button class="fab" onclick="uploadGalleryPhotos()" title="+">+</button>
     </section>
 
     <section class="page" id="page-health">
@@ -544,7 +563,9 @@ body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--cream
 
     <div class="tabbar-wrap">
       <nav class="tabbar">
-        <button class="tab active" data-page="profile" title="Profilo"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></button>
+        <button class="tab active" data-page="home" title="Home"><svg viewBox="0 0 24 24"><path d="M3 12l9-9 9 9"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg></button>
+        <button class="tab" data-page="profile" title="Profilo"><span style="font-size:22px;line-height:1">🐶</span></button>
+        <button class="tab" data-page="gallery" title="Galleria"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
         <button class="tab" data-page="health" title="Salute"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></button>
         <button class="tab" data-page="checkups" title="Visite"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
         <button class="tab" data-page="docs" title="Documenti"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/></svg></button>
@@ -613,30 +634,33 @@ const T = {
 it: {
   'brand.subtitle':'Salute & finanze',
   'side.section.overview':'Panoramica','side.section.health':'Salute','side.section.documents':'Documenti','side.section.finance':'Finanze',
-  'nav.profile':'Profilo','nav.health':'Salute','nav.docs':'Documenti','nav.wallet':'Spese','nav.vaccines':'Vaccini','nav.checkups':'Visite','nav.weights':'Peso','nav.license':'Licenza','nav.insurance':'Assicurazione',
+  'nav.home':'Home','nav.profile':'Profilo','nav.gallery':'Galleria','nav.health':'Salute','nav.docs':'Documenti','nav.wallet':'Spese','nav.vaccines':'Vaccini','nav.checkups':'Visite','nav.weights':'Peso','nav.license':'Licenza','nav.insurance':'Assicurazione',
   'mobile.greeting':'Ciao,',
   'desk.search':'Cerca tra vaccini, visite, spese…',
   'desk.export_calendar':'📅 Esporta calendario','desk.backup':'💾 Backup',
   'health.tab.vaccines':'Vaccini','health.tab.checkups':'Visite','health.tab.weights':'Peso',
   'docs.tab.license':'Licenza','docs.tab.insurance':'Assicurazione',
   /* Page titles & subtitles */
+  'main.home.title':'Ciao da <span class="script">{name}</span>','main.home.sub':'Cosa serve sapere oggi',
+  'home.overdue':'In ritardo','home.upcoming':'In arrivo','home.weight':'Peso','home.no_overdue':'Tutto in ordine — niente in ritardo.','home.no_upcoming':'Nessun evento futuro pianificato.',
   'main.profile.title':'Il <span class="script">profilo</span> di {name}','main.profile.sub':'Tutto quello che serve sapere',
   'main.health.title':'La <span class="script">salute</span> di {name}','main.health.sub':'Vaccini, visite e peso','main.health.vax_sub':'Vaccini e peso',
   'main.checkups.title':'<span class="script">Visite</span> in arrivo','main.checkups.sub':'Visite future e calendario',
   'main.docs.title':'I <span class="script">documenti</span>','main.docs.sub':'Licenza e assicurazione',
   'main.wallet.title':'Le <span class="script">spese</span>','main.wallet.sub':'Riepilogo delle spese di {name}',
+  'main.gallery.title':'La <span class="script">galleria</span> di {name}','main.gallery.sub':'Tutte le foto di {name}',
   /* Badges */
-  'badge.personal':'Personale','badge.all_clear':'Tutto OK','badge.overdue_n':'{n} in ritardo','badge.no_checkups':'Nessuna','badge.todo_n':'{n} da fare','badge.all_done':'Tutto fatto','badge.no_license':'Senza licenza','badge.expired':'Scaduta','badge.days_left':'{n}g rimasti','badge.valid':'Valida','badge.no_data':'Nessun dato','badge.days_to_renew':'{n}g al rinnovo','badge.active':'Attiva','badge.total_n':'₪{n}',
+  'badge.personal':'Personale','badge.photos_n':'{n} foto','badge.all_clear':'Tutto OK','badge.overdue_n':'{n} in ritardo','badge.no_checkups':'Nessuna','badge.todo_n':'{n} da fare','badge.all_done':'Tutto fatto','badge.no_license':'Senza licenza','badge.expired':'Scaduta','badge.days_left':'{n}g rimasti','badge.valid':'Valida','badge.no_data':'Nessun dato','badge.days_to_renew':'{n}g al rinnovo','badge.active':'Attiva','badge.total_n':'₪{n}',
   /* Profile */
   'profile.basic_info':'Info di base','profile.name':'Nome','profile.breed':'Razza','profile.dob':'Data di nascita','profile.age':'Età (anni)','profile.weight':'Peso (kg)','profile.chip':'Microchip','profile.allergies':'Allergie e note mediche','profile.vet':'Veterinario','profile.vet_phone':'Telefono vet','profile.vet_hospital':'Ospedale veterinario','profile.hospital_phone':'Telefono ospedale','profile.insurance':'Assicurazione','profile.emg1':'Contatto di emergenza 1','profile.emg2':'Contatto di emergenza 2','profile.contact_name':'Nome contatto','profile.relationship':'Relazione','profile.phone':'Telefono','profile.food_prefs':'Preferenze cibo','profile.likes':'Cibi preferiti','profile.dislikes':'Cibi da evitare','profile.edit':'✎ Modifica','profile.done':'✓ Fatto',
   'profile.export':'Esporta','profile.export.docs':'Documenti & polizze','profile.export.docs.sub':'PDF licenza, polizza, condizioni','profile.export.history':'Storico in PDF','profile.export.history.sub':'Riepilogo completo','profile.export.backup':'Backup dati (.json)','profile.export.backup.sub':"Esporta lo stato dell'app",
   'profile.ph.chip':'15 cifre','profile.ph.allergies':'es. pollo, polline...','profile.ph.relationship':'es. vicina, parente','profile.ph.relationship2':'es. amico, sorella','profile.ph.like':'Aggiungi cibo o snack...','profile.ph.dislike':'Aggiungi cibo da evitare...','profile.ph.add':'+ Aggiungi','profile.ph.insurance':'Compagnia',
   'hero.age':'Età','hero.weight':'Peso','hero.sex':'Sesso','hero.dob':'Nato il','hero.years':'anni',
   /* Vaccines */
-  'vax.overdue_n':'In ritardo ({n})','vax.upcoming':'Prossimi','vax.completed':'Completati','vax.status.done':'Fatto','vax.status.upcoming':'Prossimo','vax.status.overdue':'In ritardo','vax.add_section':'Aggiungi vaccino','vax.ph.name':'Nome vaccino','vax.opt.done':'Fatto','vax.opt.upcoming':'Prossimo','vax.add_btn':'Aggiungi',
+  'vax.overdue_n':'In ritardo ({n})','vax.upcoming':'Prossimi','vax.completed':'Completati','vax.status.done':'Fatto','vax.status.upcoming':'Prossimo','vax.status.overdue':'In ritardo','vax.add_section':'Aggiungi vaccino','vax.ph.name':'Scegli vaccino…','vax.ph.name_new':'Nuovo nome vaccino','vax.opt.done':'Fatto','vax.opt.upcoming':'Prossimo','vax.opt.new':'+ Nuovo vaccino…','vax.add_btn':'Aggiungi',
   'vax.cta.title':'Sincronizza il calendario','vax.cta.sub':'Esporta tutti gli eventi futuri',
   /* Calendar */
-  'cal.banner_n':'Hai {n} cose da fare ora','cal.dow':'L,M,M,G,V,S,D','cal.today':'Oggi','cal.prev':'‹','cal.next':'›','cal.todo':'Da fare','cal.todo_n':'Da fare ({n})','cal.done':'Fatti','cal.no_pending':'Tutto in ordine — nessuna visita in sospeso.','cal.older_n':'… e altre {n} voci più vecchie','cal.add_section':'Aggiungi visita','cal.ph.title':'es. Visita annuale','cal.ph.notes':'Note (opzionale)','cal.add_btn':'Aggiungi','cal.late':'In ritardo','cal.tip.done':'Segna come fatto','cal.tip.undo':'Segna come non fatto','cal.tip.remove':'Rimuovi','cal.upcoming':'Pianificati',
+  'cal.banner_n':'Hai {n} cose da fare ora','cal.dow':'L,M,M,G,V,S,D','cal.today':'Oggi','cal.prev':'‹','cal.next':'›','cal.todo':'Da fare','cal.todo_n':'Da fare ({n})','cal.done':'Fatti','cal.no_pending':'Tutto in ordine — nessuna visita in sospeso.','cal.older_n':'… e altre {n} voci più vecchie','cal.add_section':'Aggiungi visita','cal.ph.title':'Scegli visita…','cal.ph.title_new':'es. Visita annuale','cal.opt.new':'+ Nuova visita…','cal.ph.notes':'Note (opzionale)','cal.add_btn':'Aggiungi','cal.late':'In ritardo','cal.tip.done':'Segna come fatto','cal.tip.undo':'Segna come non fatto','cal.tip.remove':'Rimuovi','cal.upcoming':'Pianificati',
   /* Weights */
   'weights.current':'Peso attuale','weights.last_change':'da ultima','weights.first_change':'da prima','weights.measurements':'Misure','weights.history':'Cronologia','weights.chart':'Andamento','weights.add':'Aggiungi misurazione','weights.ph_kg':'Peso (kg)','weights.add_btn':'Aggiungi','weights.empty':'Nessuna misurazione ancora.','weights.confirm_del':'Eliminare questa misurazione?','weights.no_change':'invariato','weights.need_more':"Aggiungi un'altra misurazione per vedere l'andamento",
   /* License */
@@ -661,25 +685,28 @@ it: {
 en: {
   'brand.subtitle':'Health & finance',
   'side.section.overview':'Overview','side.section.health':'Health','side.section.documents':'Documents','side.section.finance':'Finance',
-  'nav.profile':'Profile','nav.health':'Health','nav.docs':'Documents','nav.wallet':'Wallet','nav.vaccines':'Vaccines','nav.checkups':'Check-ups','nav.weights':'Weight','nav.license':'License','nav.insurance':'Insurance',
+  'nav.home':'Home','nav.profile':'Profile','nav.gallery':'Gallery','nav.health':'Health','nav.docs':'Documents','nav.wallet':'Wallet','nav.vaccines':'Vaccines','nav.checkups':'Check-ups','nav.weights':'Weight','nav.license':'License','nav.insurance':'Insurance',
   'mobile.greeting':'Hi,',
   'desk.search':'Search vaccines, check-ups, expenses…',
   'desk.export_calendar':'📅 Export calendar','desk.backup':'💾 Backup',
   'health.tab.vaccines':'Vaccines','health.tab.checkups':'Check-ups','health.tab.weights':'Weight',
   'docs.tab.license':'License','docs.tab.insurance':'Insurance',
+  'main.home.title':"Hi from <span class=\"script\">{name}</span>",'main.home.sub':"What's on today",
+  'home.overdue':'Overdue','home.upcoming':'Upcoming','home.weight':'Weight','home.no_overdue':'All clear — nothing overdue.','home.no_upcoming':'No upcoming events scheduled.',
   'main.profile.title':"{name}'s <span class=\"script\">profile</span>",'main.profile.sub':'Everything you need to know',
   'main.health.title':"{name}'s <span class=\"script\">health</span>",'main.health.sub':'Vaccines, check-ups & weight','main.health.vax_sub':'Vaccines & weight',
   'main.checkups.title':'Upcoming <span class="script">check-ups</span>','main.checkups.sub':'Future check-ups & calendar',
   'main.docs.title':'<span class="script">Documents</span>','main.docs.sub':'License & insurance',
   'main.wallet.title':'<span class="script">Spending</span>','main.wallet.sub':"{name}'s spending overview",
-  'badge.personal':'Personal','badge.all_clear':'All clear','badge.overdue_n':'{n} overdue','badge.no_checkups':'None','badge.todo_n':'{n} to do','badge.all_done':'All done','badge.no_license':'No license','badge.expired':'Expired','badge.days_left':'{n}d left','badge.valid':'Valid','badge.no_data':'No data','badge.days_to_renew':'{n}d to renew','badge.active':'Active','badge.total_n':'₪{n}',
+  'main.gallery.title':"{name}'s <span class=\"script\">gallery</span>",'main.gallery.sub':"All of {name}'s photos",
+  'badge.personal':'Personal','badge.photos_n':'{n} photos','badge.all_clear':'All clear','badge.overdue_n':'{n} overdue','badge.no_checkups':'None','badge.todo_n':'{n} to do','badge.all_done':'All done','badge.no_license':'No license','badge.expired':'Expired','badge.days_left':'{n}d left','badge.valid':'Valid','badge.no_data':'No data','badge.days_to_renew':'{n}d to renew','badge.active':'Active','badge.total_n':'₪{n}',
   'profile.basic_info':'Basic info','profile.name':'Name','profile.breed':'Breed','profile.dob':'Date of birth','profile.age':'Age (years)','profile.weight':'Weight (kg)','profile.chip':'Microchip','profile.allergies':'Allergies & medical notes','profile.vet':'Vet','profile.vet_phone':'Vet phone','profile.vet_hospital':'Vet hospital','profile.hospital_phone':'Hospital phone','profile.insurance':'Insurance','profile.emg1':'Emergency contact 1','profile.emg2':'Emergency contact 2','profile.contact_name':'Contact name','profile.relationship':'Relationship','profile.phone':'Phone','profile.food_prefs':'Food preferences','profile.likes':'Likes','profile.dislikes':'Avoid','profile.edit':'✎ Edit','profile.done':'✓ Done',
   'profile.export':'Export','profile.export.docs':'Documents & policies','profile.export.docs.sub':'PDF license, policy, terms','profile.export.history':'History as PDF','profile.export.history.sub':'Full summary','profile.export.backup':'Data backup (.json)','profile.export.backup.sub':'Export app state',
   'profile.ph.chip':'15-digit number','profile.ph.allergies':'e.g. chicken, pollen…','profile.ph.relationship':'e.g. neighbour','profile.ph.relationship2':'e.g. friend, sibling','profile.ph.like':'Add food or treat…','profile.ph.dislike':'Add food to avoid…','profile.ph.add':'+ Add','profile.ph.insurance':'Provider name',
   'hero.age':'Age','hero.weight':'Weight','hero.sex':'Sex','hero.dob':'Born','hero.years':'years',
-  'vax.overdue_n':'Overdue ({n})','vax.upcoming':'Upcoming','vax.completed':'Completed','vax.status.done':'Done','vax.status.upcoming':'Upcoming','vax.status.overdue':'Overdue','vax.add_section':'Add vaccine','vax.ph.name':'Vaccine name','vax.opt.done':'Done','vax.opt.upcoming':'Upcoming','vax.add_btn':'Add',
+  'vax.overdue_n':'Overdue ({n})','vax.upcoming':'Upcoming','vax.completed':'Completed','vax.status.done':'Done','vax.status.upcoming':'Upcoming','vax.status.overdue':'Overdue','vax.add_section':'Add vaccine','vax.ph.name':'Pick a vaccine…','vax.ph.name_new':'New vaccine name','vax.opt.done':'Done','vax.opt.upcoming':'Upcoming','vax.opt.new':'+ New vaccine…','vax.add_btn':'Add',
   'vax.cta.title':'Sync your calendar','vax.cta.sub':'Export all upcoming events',
-  'cal.banner_n':'You have {n} things to do now','cal.dow':'M,T,W,T,F,S,S','cal.today':'Today','cal.prev':'‹','cal.next':'›','cal.todo':'To do','cal.todo_n':'To do ({n})','cal.done':'Done','cal.no_pending':'All set — no pending check-ups.','cal.older_n':'… and {n} older entries','cal.add_section':'Add check-up','cal.ph.title':'e.g. Annual exam','cal.ph.notes':'Notes (optional)','cal.add_btn':'Add','cal.late':'Late','cal.tip.done':'Mark as done','cal.tip.undo':'Mark as not done','cal.tip.remove':'Remove','cal.upcoming':'Planned',
+  'cal.banner_n':'You have {n} things to do now','cal.dow':'M,T,W,T,F,S,S','cal.today':'Today','cal.prev':'‹','cal.next':'›','cal.todo':'To do','cal.todo_n':'To do ({n})','cal.done':'Done','cal.no_pending':'All set — no pending check-ups.','cal.older_n':'… and {n} older entries','cal.add_section':'Add check-up','cal.ph.title':'Pick a check-up…','cal.ph.title_new':'e.g. Annual exam','cal.opt.new':'+ New check-up…','cal.ph.notes':'Notes (optional)','cal.add_btn':'Add','cal.late':'Late','cal.tip.done':'Mark as done','cal.tip.undo':'Mark as not done','cal.tip.remove':'Remove','cal.upcoming':'Planned',
   'weights.current':'Current weight','weights.last_change':'since last','weights.first_change':'since first','weights.measurements':'Entries','weights.history':'History','weights.chart':'Trend','weights.add':'Add measurement','weights.ph_kg':'Weight (kg)','weights.add_btn':'Add','weights.empty':'No measurements yet.','weights.confirm_del':'Delete this measurement?','weights.no_change':'unchanged','weights.need_more':'Add another measurement to see the trend',
   'lic.details':'License details','lic.number':'License number','lic.valid_until':'Valid until','lic.issued_to':'Issued to','lic.issuer':'Issuer','lic.document':'Document','lic.no_file':'No file attached','lic.pdf_local':'PDF · on this device','lic.open':'Open','lic.expired_n':'Your license expired {n} days ago.','lic.expires_today':'Your license expires today.','lic.expires_in':'Your license expires in {n} days ({date}).',
   'renew.expired_n':'Expired {n}d ago','renew.today':'Renews today','renew.in_n':'{n}d to renewal',
@@ -996,7 +1023,7 @@ async function uploadGalleryPhotos(){
       }
     }
     saveState();
-    refreshProfile();
+    if(_currentPage==='gallery') refreshGallery(); else refreshProfile();
     showToast(ok===files.length?(t('upload.done')+' ('+ok+')'):(t('upload.error')+' · '+ok+'/'+files.length));
   };
   input.click();
@@ -1013,7 +1040,7 @@ async function removeGalleryPhoto(idx){
   }
   S.gallery.splice(idx,1);
   saveState();
-  refreshProfile();
+  if(_currentPage==='gallery') refreshGallery(); else refreshProfile();
 }
 
 function openGalleryPhoto(idx){
@@ -1033,6 +1060,90 @@ function openGalleryPhoto(idx){
     const u = url || await signedUrlFor(item.file);
     if(u) box.querySelector('img').src = u;
   })();
+}
+
+/* =================== RENDER: DASHBOARD =================== */
+function renderDashboard(){
+  const todayStr=todayISO();
+  const overdueVax=S.vaccines.filter(v=>v.type!=='done'&&v.date<todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  const overdueChk=S.checkups.filter(c=>!c.done&&c.date<todayStr).sort((a,b)=>a.date.localeCompare(b.date));
+  const upcomingVax=S.vaccines.filter(v=>v.type!=='done'&&v.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const upcomingChk=S.checkups.filter(c=>!c.done&&c.date>=todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+
+  const row=(o)=>{
+    const isVax='type' in o;
+    const title=isVax?o.name:o.title;
+    const dest=isVax?'health':'checkups';
+    const isOver=(isVax?o.type!=='done':!o.done)&&o.date<todayStr;
+    const ico=isVax?'💉':'🩺';
+    const chipCls=isOver?'red':'plum';
+    const chipLbl=isOver?t('vax.status.overdue'):t('vax.status.upcoming');
+    return `<div class="list-item" onclick="gotoPage('${dest}')" style="cursor:pointer">
+      <div class="check ${isOver?'late':''}" style="font-size:18px">${ico}</div>
+      <div class="li-body"><div class="title">${escapeHtml(title)}</div><div class="sub">${fdShort(o.date)}</div></div>
+      <span class="chip ${chipCls}"><span class="chip-dot"></span>${chipLbl}</span>
+    </div>`;
+  };
+
+  const overdueAll=[...overdueVax.map(o=>({...o,_k:'v'})),...overdueChk.map(o=>({...o,_k:'c'}))].sort((a,b)=>a.date.localeCompare(b.date));
+  const upcomingAll=[
+    ...upcomingVax.map(o=>({...o,_k:'v'})),
+    ...upcomingChk.map(o=>({...o,_k:'c'}))
+  ].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+
+  const overdueSec=overdueAll.length
+    ? `<div class="sec-label" style="color:var(--red)">${t('home.overdue')} <span class="count-pill" style="background:var(--red-bg,#FBE3DC);color:var(--red-mid,#D55454)">${overdueAll.length}</span></div>${overdueAll.map(row).join('')}`
+    : `<div class="sec-label">${t('home.overdue')}</div><div class="empty" style="padding:14px;text-align:center;color:var(--text-3);font-size:13px;font-style:italic">${t('home.no_overdue')}</div>`;
+
+  const upcomingSec=upcomingAll.length
+    ? `<div class="sec-label">${t('home.upcoming')} <span class="count-pill">${upcomingAll.length}</span></div>${upcomingAll.map(row).join('')}`
+    : `<div class="sec-label">${t('home.upcoming')}</div><div class="empty" style="padding:14px;text-align:center;color:var(--text-3);font-size:13px;font-style:italic">${t('home.no_upcoming')}</div>`;
+
+  /* Weight summary */
+  const sortedW=[...S.weights].sort((a,b)=>b.date.localeCompare(a.date));
+  const curW=sortedW[0],prevW=sortedW[1];
+  const fmtKg=v=>(typeof v==='number'?v:parseFloat(v)).toFixed(1)+' kg';
+  let weightStats='';
+  if(curW){
+    let diffHtml='<span style="color:var(--text-3)">—</span>';
+    if(prevW){
+      const d=parseFloat(curW.weight)-parseFloat(prevW.weight);
+      if(Math.abs(d)<0.05) diffHtml=`<span style="color:var(--text-3)">${t('weights.no_change')}</span>`;
+      else{const c=d>0?'var(--red-mid)':'var(--green)';diffHtml=`<span style="color:${c};font-weight:700">${d>0?'+':''}${d.toFixed(1)} kg</span>`;}
+    }
+    weightStats=`<div class="stats" onclick="gotoPage('health');setTimeout(()=>{const b=document.querySelector('[data-sub=&quot;weights&quot;]');if(b)b.click();},50)" style="cursor:pointer">
+      <div class="stat"><div class="stat-lbl">${t('weights.current')}</div><div class="stat-val">${fmtKg(curW.weight)}</div><div class="stat-sub">${fdShort(curW.date)}</div></div>
+      <div class="stat"><div class="stat-lbl">${t('weights.last_change')}</div><div class="stat-val">${diffHtml}</div>${prevW?`<div class="stat-sub">${fdShort(prevW.date)}</div>`:''}</div>
+      <div class="stat"><div class="stat-lbl">${t('weights.measurements')}</div><div class="stat-val">${S.weights.length}</div></div>
+    </div>`;
+  } else {
+    weightStats=`<div class="empty" style="padding:14px;text-align:center;color:var(--text-3);font-size:13px;font-style:italic">${t('weights.empty')}</div>`;
+  }
+  const weightSec=`<div class="sec-label">${t('home.weight')}</div>${weightStats}`;
+
+  /* Export */
+  const exportSec=`
+    <div class="sec-label">${t('profile.export')}</div>
+    <div class="field-grid-2" style="margin-bottom:8px">
+      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Documenti.pdf')"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Storico.pdf')"><div class="ic" style="background:var(--plum-bg)">📊</div><div class="nm">${t('profile.export.history')}<div class="sub">${t('profile.export.history.sub')}</div></div><div class="arr">›</div></a>
+      <a class="doc-row" href="#" onclick="event.preventDefault();exportData()"><div class="ic" style="background:var(--green-bg)">💾</div><div class="nm">${t('profile.export.backup')}<div class="sub">${t('profile.export.backup.sub')}</div></div><div class="arr">›</div></a>
+    </div>`;
+
+  return overdueSec + upcomingSec + weightSec + exportSec;
+}
+
+function refreshDashboard(){
+  const name=S.profile.name||'Charlie';
+  const todayStr=todayISO();
+  const overdueVax=S.vaccines.filter(v=>v.type!=='done'&&v.date<todayStr).length;
+  const overdueChk=S.checkups.filter(c=>!c.done&&c.date<todayStr).length;
+  const overdueTotal=overdueVax+overdueChk;
+  let badge,badgeCls;
+  if(overdueTotal){badge=t('badge.overdue_n',{n:overdueTotal});badgeCls='badge-red';}
+  else{badge=t('badge.all_clear');badgeCls='badge-green';}
+  document.getElementById('head-home').innerHTML=`<div><h2>${t('main.home.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.home.sub')}</div></div><span class="head-badge ${badgeCls}">${badge}</span>`;
+  document.getElementById('body-home').innerHTML=renderDashboard();
 }
 
 function renderProfile(){
@@ -1140,14 +1251,6 @@ function renderProfile(){
       ${tagArea(p.food_dislikes,'dislike')}
     </div>
 
-    ${renderGallerySection()}
-
-    <div class="sec-label">${t('profile.export')}</div>
-    <div class="field-grid-2" style="margin-bottom:8px">
-      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Documenti.pdf')"><div class="ic">📄</div><div class="nm">${t('profile.export.docs')}<div class="sub">${t('profile.export.docs.sub')}</div></div><div class="arr">›</div></a>
-      <a class="doc-row" href="#" onclick="event.preventDefault();openDocExternal('Charlie_Storico.pdf')"><div class="ic" style="background:var(--plum-bg)">📊</div><div class="nm">${t('profile.export.history')}<div class="sub">${t('profile.export.history.sub')}</div></div><div class="arr">›</div></a>
-      <a class="doc-row" href="#" onclick="event.preventDefault();exportData()"><div class="ic" style="background:var(--green-bg)">💾</div><div class="nm">${t('profile.export.backup')}<div class="sub">${t('profile.export.backup.sub')}</div></div><div class="arr">›</div></a>
-    </div>
   `;
 }
 
@@ -1164,6 +1267,14 @@ function refreshProfile(){
   document.getElementById('head-profile').innerHTML=`<div><h2>${t('main.profile.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.profile.sub')}</div></div><span class="head-badge badge-teal">${t('badge.personal')}</span>`;
   document.getElementById('body-profile').innerHTML=renderProfile();
   bindProfileListeners();
+  _hydrateGalleryThumbs();
+}
+
+function refreshGallery(){
+  const name=S.profile.name||'Charlie';
+  const count=Array.isArray(S.gallery)?S.gallery.length:0;
+  document.getElementById('head-gallery').innerHTML=`<div><h2>${t('main.gallery.title',{name:escapeHtml(name)})}</h2><div class="sub">${t('main.gallery.sub',{name:escapeHtml(name)})}</div></div><span class="head-badge badge-teal">${t('badge.photos_n',{n:count})}</span>`;
+  document.getElementById('body-gallery').innerHTML=renderGallerySection();
   _hydrateGalleryThumbs();
 }
 
@@ -1213,10 +1324,18 @@ function renderVaccines(){
   const upcomingSec=upcoming.length?`<div class="sec-label">${t('vax.upcoming')} <span class="count-pill">${upcoming.length}</span></div>${upcoming.map(v=>card(v,indexOf(v))).join('')}`:'';
   const doneSec=done.length?`<div class="sec-label">${t('vax.completed')} <span class="count-pill">${done.length}</span></div>${done.map(v=>card(v,indexOf(v))).join('')}`:'';
 
+  const pastNames=[...new Set(S.vaccines.map(v=>v.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const NEW_OPT='__new__';
+  const selectOptions=[
+    `<option value="" disabled selected>${t('vax.ph.name')}</option>`,
+    ...pastNames.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`),
+    `<option value="${NEW_OPT}">${t('vax.opt.new')}</option>`
+  ].join('');
   const addForm=`<div class="add-form">
     <div class="lbl">${t('vax.add_section')}</div>
     <div class="row">
-      <input id="vax-name" placeholder="${t('vax.ph.name')}">
+      <select id="vax-name-select" onchange="onVaxNameSelectChange()">${selectOptions}</select>
+      <input id="vax-name-new" placeholder="${t('vax.ph.name_new')}" style="display:none">
       <input id="vax-date" type="date" style="max-width:160px">
       <select id="vax-type" style="max-width:130px"><option value="done">${t('vax.opt.done')}</option><option value="upcoming">${t('vax.opt.upcoming')}</option></select>
       <button class="green" onclick="addVax()">${t('vax.add_btn')}</button>
@@ -1225,7 +1344,23 @@ function renderVaccines(){
 
   return cta + overdueSec + upcomingSec + doneSec + addForm;
 }
-function addVax(){const name=v('vax-name').trim(),date=v('vax-date'),type=v('vax-type');if(!name||!date)return;S.vaccines.push({name,date,type});saveState();refreshHealth();updateSidebar();}
+function onVaxNameSelectChange(){
+  const sel=document.getElementById('vax-name-select');
+  const inp=document.getElementById('vax-name-new');
+  if(!sel||!inp) return;
+  if(sel.value==='__new__'){inp.style.display='';inp.value='';setTimeout(()=>inp.focus(),0);}
+  else inp.style.display='none';
+}
+function addVax(){
+  const sel=document.getElementById('vax-name-select');
+  const inp=document.getElementById('vax-name-new');
+  const selVal=sel?sel.value:'';
+  const name=(selVal==='__new__'?(inp?inp.value:''):selVal).trim();
+  const date=v('vax-date'),type=v('vax-type');
+  if(!name||!date) return;
+  S.vaccines.push({name,date,type});
+  saveState();refreshHealth();updateSidebar();
+}
 function removeVax(idx){if(!confirm('Eliminare?'))return;S.vaccines.splice(idx,1);saveState();refreshHealth();updateSidebar();}
 
 /* =================== RENDER: CHECKUPS =================== */
@@ -1300,10 +1435,17 @@ function renderCheckups(){
     </div>`;
   };
 
+  const pastTitles=[...new Set(S.checkups.map(c=>c.title).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  const chkOptions=[
+    `<option value="" disabled selected>${t('cal.ph.title')}</option>`,
+    ...pastTitles.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`),
+    `<option value="__new__">${t('cal.opt.new')}</option>`
+  ].join('');
   const addForm=`<div class="add-form">
     <div class="lbl">${t('cal.add_section')}</div>
     <div class="row">
-      <input id="chk-title" placeholder="${t('cal.ph.title')}" style="flex:2;min-width:140px">
+      <select id="chk-title-select" onchange="onChkTitleSelectChange()" style="flex:2;min-width:140px">${chkOptions}</select>
+      <input id="chk-title-new" placeholder="${t('cal.ph.title_new')}" style="flex:2;min-width:140px;display:none">
       <input id="chk-date" type="date" min="${todayStr}" style="min-width:140px;max-width:170px">
       <input id="chk-notes" placeholder="${t('cal.ph.notes')}" style="flex:2;min-width:140px">
       <button onclick="addCheckup()">${t('cal.add_btn')}</button>
@@ -1334,10 +1476,26 @@ function navMonth(dir){
   else{const [y,m]=S.calendarMonth.split('-').map(Number);const nd=new Date(y,m-1+dir,1);S.calendarMonth=nd.getFullYear()+'-'+String(nd.getMonth()+1).padStart(2,'0');}
   saveState();refreshCheckups();
 }
-function addCheckup(){const title=v('chk-title').trim(),date=v('chk-date'),notes=v('chk-notes').trim();if(!title||!date)return;S.checkups.push({title,date,notes,done:false});saveState();refreshCheckups();updateSidebar();}
+function onChkTitleSelectChange(){
+  const sel=document.getElementById('chk-title-select');
+  const inp=document.getElementById('chk-title-new');
+  if(!sel||!inp) return;
+  if(sel.value==='__new__'){inp.style.display='';inp.value='';setTimeout(()=>inp.focus(),0);}
+  else inp.style.display='none';
+}
+function addCheckup(){
+  const sel=document.getElementById('chk-title-select');
+  const inp=document.getElementById('chk-title-new');
+  const selVal=sel?sel.value:'';
+  const title=(selVal==='__new__'?(inp?inp.value:''):selVal).trim();
+  const date=v('chk-date'),notes=v('chk-notes').trim();
+  if(!title||!date) return;
+  S.checkups.push({title,date,notes,done:false});
+  saveState();refreshCheckups();updateSidebar();
+}
 function toggleCheckupDone(idx){if(!S.checkups[idx])return;S.checkups[idx].done=!S.checkups[idx].done;saveState();refreshCheckups();updateSidebar();}
 function removeCheckup(idx){if(!confirm('Eliminare?'))return;S.checkups.splice(idx,1);saveState();refreshCheckups();updateSidebar();}
-function focusAddCheckup(){const e=document.getElementById('chk-title');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+function focusAddCheckup(){const e=document.getElementById('chk-title-select');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
 
 /* =================== RENDER: WEIGHTS =================== */
 function renderWeightChart(weights){
@@ -1830,7 +1988,7 @@ async function exportData(){
 }
 
 /* =================== PAGE NAVIGATION =================== */
-let _currentPage='profile';
+let _currentPage='home';
 let _currentSubHealth='vaccines';
 let _currentSubDocs='license';
 
@@ -1839,7 +1997,9 @@ function gotoPage(name){
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+name));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===name));
   document.querySelectorAll('.side-item').forEach(s=>s.classList.toggle('active',s.dataset.page===name));
-  if(name==='profile') refreshProfile();
+  if(name==='home') refreshDashboard();
+  else if(name==='profile') refreshProfile();
+  else if(name==='gallery') refreshGallery();
   else if(name==='health') refreshHealth();
   else if(name==='checkups') refreshCheckups();
   else if(name==='docs') refreshDocs();
@@ -1896,7 +2056,7 @@ function refreshWallet(){
   document.getElementById('body-wallet').innerHTML=renderWallet();
 }
 
-function refreshAll(){refreshProfile();refreshHealth();refreshCheckups();refreshDocs();refreshWallet();updateSidebar();}
+function refreshAll(){refreshDashboard();refreshProfile();refreshGallery();refreshHealth();refreshCheckups();refreshDocs();refreshWallet();updateSidebar();}
 
 function updateSidebar(){
   const todayStr=todayISO();
@@ -1908,7 +2068,7 @@ function updateSidebar(){
 }
 
 function healthFab(){
-  if(_currentSubHealth==='vaccines'){const e=document.getElementById('vax-name');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
+  if(_currentSubHealth==='vaccines'){const e=document.getElementById('vax-name-select');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
   else if(_currentSubHealth==='weights'){const e=document.getElementById('w-kg');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>e.focus(),300);}}
 }
 
@@ -1952,7 +2112,7 @@ if(langToggle) langToggle.addEventListener('click',()=>setLang(S.lang==='it'?'en
   runMigrations();
   applyStaticTexts(S.lang||'it');
   updateSidebar();
-  gotoPage('profile');
+  gotoPage('home');
   applyProfilePhoto();
 })();
 </script>
